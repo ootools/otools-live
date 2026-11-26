@@ -91,5 +91,14 @@
   "presetMedicine": "Medicina",
   "today": "Hoy",
   "tomorrow": "Mañana",
-  "closeMini": "Cerrar ventana mini"
+  "closeMini": "Cerrar ventana mini",
+  "more": "Más",
+  "edit": "Editar",
+  "delete": "Eliminar",
+  "editTitle": "Editar recordatorio",
+  "editSub": "Ajusta nombre, ritmo y color",
+  "saveEdit": "Guardar cambios",
+  "feedback": "Respuesta al registrar",
+  "soundLabel": "Sonido al registrar",
+  "checkedIn": "Hecho"
 }

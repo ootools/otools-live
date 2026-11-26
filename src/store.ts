@@ -1,5 +1,6 @@
 import { computed, ref } from 'vue';
 import type { PluginState, Reminder, ReminderMode, Settings } from './types';
+import { playCheckInSound } from './sfx';
 
 const STORAGE_KEY = 'otools-live:state-v1';
 const CHANNEL_NAME = 'otools-live:sync';
@@ -72,6 +73,7 @@ function seedState(): PluginState {
       miniEnabled: false,
       alertEnabled: true,
       leadMinutes: 1,
+      soundEnabled: true,
     },
   };
 }
@@ -242,6 +244,26 @@ export function checkIn(id: string): void {
   item.todayCount += 1;
   item.history.push(today);
   if (item.history.length > 400) item.history = item.history.slice(-400);
+  persist();
+  if (state.value.settings.soundEnabled) playCheckInSound();
+}
+
+/** 编辑提醒：只改用户可编辑字段，计时与历史保持连续。 */
+export function updateReminder(
+  id: string,
+  patch: { name: string; mode: ReminderMode; intervalMinutes: number; dailyTime: string; color: string },
+): void {
+  const item = state.value.reminders.find((entry) => entry.id === id);
+  if (!item) return;
+  const trimmed = patch.name.trim();
+  if (trimmed) {
+    item.customName = trimmed;
+    item.nameKey = 'custom';
+  }
+  item.mode = patch.mode;
+  item.intervalMinutes = Math.min(1440, Math.max(1, Math.round(patch.intervalMinutes)));
+  item.dailyTime = patch.dailyTime;
+  item.color = patch.color;
   persist();
 }
 

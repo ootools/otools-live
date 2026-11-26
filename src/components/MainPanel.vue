@@ -25,10 +25,44 @@ import type { Reminder } from '../types';
 
 const { t } = useI18n();
 const initialDrawer = new URLSearchParams(window.location.search).get('drawer');
-const drawer = ref<'' | 'new' | 'prefs'>(initialDrawer === 'new' || initialDrawer === 'prefs' ? initialDrawer : '');
+type Drawer = '' | 'new' | 'prefs' | 'edit';
+const drawer = ref<Drawer>(initialDrawer === 'new' || initialDrawer === 'prefs' ? initialDrawer : '');
+const editingId = ref<string | null>(null);
+const openMenu = ref<string | null>(null);
+const celebrating = ref<string | null>(null);
 const toast = ref('');
 const undo = ref<(() => void) | null>(null);
 let toastTimer: ReturnType<typeof setTimeout> | null = null;
+let celebrateTimer: ReturnType<typeof setTimeout> | null = null;
+
+function closeDrawer(): void {
+  drawer.value = '';
+  editingId.value = null;
+}
+
+function onDocumentClick(): void {
+  openMenu.value = null;
+}
+
+function openEditor(item: Reminder): void {
+  openMenu.value = null;
+  editingId.value = item.id;
+  drawer.value = 'edit';
+}
+
+function deleteFromMenu(item: Reminder): void {
+  openMenu.value = null;
+  remove(item);
+}
+
+function checkInWithFx(item: Reminder): void {
+  checkIn(item.id);
+  celebrating.value = item.id;
+  if (celebrateTimer) clearTimeout(celebrateTimer);
+  celebrateTimer = setTimeout(() => {
+    celebrating.value = null;
+  }, 720);
+}
 
 const weekdayKeys = ['weekSun', 'weekMon', 'weekTue', 'weekWed', 'weekThu', 'weekFri', 'weekSat'];
 const dateLabel = computed(() => {
@@ -96,9 +130,13 @@ const alertTimer = setInterval(async () => {
   for (const item of pendingAlerts()) await openAlertWindow(item.id);
 }, 5000);
 
+window.addEventListener('click', onDocumentClick);
+
 onUnmounted(() => {
   clearInterval(alertTimer);
   if (toastTimer) clearTimeout(toastTimer);
+  if (celebrateTimer) clearTimeout(celebrateTimer);
+  window.removeEventListener('click', onDocumentClick);
 });
 </script>
 
@@ -180,10 +218,35 @@ onUnmounted(() => {
             <small class="muted">{{ meta(item) }}</small>
           </span>
           <span class="row-countdown" :class="{ late: statusOf(item) === 'overdue' }">{{ countdown(item) }}</span>
-          <button class="row-check" type="button" :title="t('checkin')" @click="checkIn(item.id)">
+          <button
+            class="row-check"
+            :class="{ celebrating: celebrating === item.id }"
+            type="button"
+            :title="t('checkin')"
+            @click.stop="checkInWithFx(item)"
+          >
             <Icon name="check" :size="16" color="#FFFFFF" />
+            <span class="check-burst"></span>
           </button>
-          <button class="row-more" type="button" :title="t('undo')" @click="remove(item)">···</button>
+          <span class="row-more-wrap">
+            <button
+              class="row-more"
+              :class="{ active: openMenu === item.id }"
+              type="button"
+              :title="t('more')"
+              @click.stop="openMenu = openMenu === item.id ? null : item.id"
+            >···</button>
+            <span v-if="openMenu === item.id" class="row-menu" :class="{ up: index >= 3 }" @click.stop>
+              <button type="button" @click="openEditor(item)">
+                <Icon name="edit" :size="13" />
+                <span>{{ t('edit') }}</span>
+              </button>
+              <button class="danger" type="button" @click="deleteFromMenu(item)">
+                <Icon name="trash" :size="13" />
+                <span>{{ t('delete') }}</span>
+              </button>
+            </span>
+          </span>
         </div>
       </section>
 
@@ -212,9 +275,10 @@ onUnmounted(() => {
         <span class="muted tiny">{{ t('footerHost') }}</span>
       </footer>
 
-      <div v-if="drawer" class="drawer-mask" @click.self="drawer = ''"></div>
-      <NewReminderDrawer v-if="drawer === 'new'" @close="drawer = ''" />
-      <PreferencesDrawer v-if="drawer === 'prefs'" @close="drawer = ''" />
+      <div v-if="drawer" class="drawer-mask" @click.self="closeDrawer"></div>
+      <NewReminderDrawer v-if="drawer === 'new'" @close="closeDrawer" />
+      <NewReminderDrawer v-if="drawer === 'edit'" :edit-id="editingId ?? undefined" @close="closeDrawer" />
+      <PreferencesDrawer v-if="drawer === 'prefs'" @close="closeDrawer" />
 
       <div v-if="toast" class="toast">
         <span>{{ toast }}</span>

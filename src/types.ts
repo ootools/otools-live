@@ -30,6 +30,8 @@ export interface Settings {
   miniEnabled: boolean;
   alertEnabled: boolean;
   leadMinutes: number;
+  /** 打卡提示音；默认开启。 */
+  soundEnabled: boolean;
 }
 
 export interface PluginState {

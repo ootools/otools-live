@@ -39,6 +39,15 @@ defineProps<{ name: string; size?: number; color?: string }>();
       />
       <circle cx="12" cy="12" r="3" :stroke="color || 'currentColor'" stroke-width="2" />
     </template>
+    <template v-else-if="name === 'edit'">
+      <path d="M12 20h9" :stroke="color || 'currentColor'" stroke-width="2" stroke-linecap="round" />
+      <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" :stroke="color || 'currentColor'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    </template>
+    <template v-else-if="name === 'trash'">
+      <path d="M3 6h18" :stroke="color || 'currentColor'" stroke-width="2" stroke-linecap="round" />
+      <path d="M8 6V4h8v2" :stroke="color || 'currentColor'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M19 6l-1 14H6L5 6" :stroke="color || 'currentColor'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    </template>
     <template v-else-if="name === 'bell'">
       <path d="M10.268 21a2 2 0 0 0 3.464 0" :stroke="color || 'currentColor'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
       <path

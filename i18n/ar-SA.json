@@ -91,5 +91,14 @@
   "presetMedicine": "دواء",
   "today": "اليوم",
   "tomorrow": "غداً",
-  "closeMini": "إغلاق النافذة المصغرة"
+  "closeMini": "إغلاق النافذة المصغرة",
+  "more": "المزيد",
+  "edit": "تحرير",
+  "delete": "حذف",
+  "editTitle": "تعديل التذكير",
+  "editSub": "اضبط الاسم والإيقاع واللون",
+  "saveEdit": "حفظ التغييرات",
+  "feedback": "استجابة التسجيل",
+  "soundLabel": "صوت التسجيل",
+  "checkedIn": "تم"
 }

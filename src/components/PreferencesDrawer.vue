@@ -82,6 +82,12 @@ async function toggleMini(): Promise<void> {
         <span class="muted tiny">{{ t('leadValue') }}</span>
       </div>
 
+      <strong class="group-title">{{ t('feedback') }}</strong>
+      <div class="setting-row">
+        <span>{{ t('soundLabel') }}</span>
+        <button class="switch" :class="{ on: state.settings.soundEnabled }" type="button" @click="updateSettings({ soundEnabled: !state.settings.soundEnabled })"><i></i></button>
+      </div>
+
       <strong class="group-title">{{ t('hostSection') }}</strong>
       <div class="setting-row">
         <span>{{ t('hostKeys') }}</span>

@@ -91,5 +91,14 @@
   "presetMedicine": "薬",
   "today": "今日",
   "tomorrow": "明日",
-  "closeMini": "ミニウィンドウを閉じる"
+  "closeMini": "ミニウィンドウを閉じる",
+  "more": "その他",
+  "edit": "編集",
+  "delete": "削除",
+  "editTitle": "リマインダーを編集",
+  "editSub": "名前・リズム・色を調整",
+  "saveEdit": "変更を保存",
+  "feedback": "チェックイン演出",
+  "soundLabel": "チェックイン音",
+  "checkedIn": "完了"
 }

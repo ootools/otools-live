@@ -91,5 +91,14 @@
   "presetMedicine": "약",
   "today": "오늘",
   "tomorrow": "내일",
-  "closeMini": "미니 창 닫기"
+  "closeMini": "미니 창 닫기",
+  "more": "더보기",
+  "edit": "편집",
+  "delete": "삭제",
+  "editTitle": "알림 편집",
+  "editSub": "이름, 주기 및 색상 조정",
+  "saveEdit": "변경 저장",
+  "feedback": "체크인 피드백",
+  "soundLabel": "체크인 소리",
+  "checkedIn": "완료"
 }

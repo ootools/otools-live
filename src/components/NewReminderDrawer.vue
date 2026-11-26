@@ -1,20 +1,24 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import Icon from './Icon.vue';
 import { useI18n } from '../i18n';
-import { addReminder } from '../store';
+import { addReminder, displayName, state, updateReminder } from '../store';
 import { PRESETS, PRESET_COLORS } from '../types';
 import type { ReminderMode } from '../types';
 
+const props = defineProps<{ editId?: string }>();
 const emit = defineEmits<{ close: [] }>();
 const { t } = useI18n();
 
+const editing = computed(() => (props.editId ? state.value.reminders.find((item) => item.id === props.editId) ?? null : null));
+
 const tab = ref<'recommended' | 'custom'>('custom');
-const name = ref('喝水');
-const mode = ref<ReminderMode>('interval');
-const interval = ref(30);
-const dailyTime = ref('10:00');
-const color = ref<string>(PRESET_COLORS[0]);
+const source = editing.value;
+const name = ref(source ? displayName(source, t) : '喝水');
+const mode = ref<ReminderMode>(source?.mode ?? 'interval');
+const interval = ref(source?.intervalMinutes ?? 30);
+const dailyTime = ref(source?.dailyTime ?? '10:00');
+const color = ref<string>(source?.color ?? PRESET_COLORS[0]);
 
 function addPreset(preset: (typeof PRESETS)[number]): void {
   addReminder({
@@ -28,16 +32,26 @@ function addPreset(preset: (typeof PRESETS)[number]): void {
   emit('close');
 }
 
-function addCustom(): void {
+function submit(): void {
   const trimmed = name.value.trim();
   if (!trimmed) return;
-  addReminder({
-    name: trimmed,
-    mode: mode.value,
-    intervalMinutes: interval.value,
-    dailyTime: dailyTime.value,
-    color: color.value,
-  });
+  if (editing.value) {
+    updateReminder(editing.value.id, {
+      name: trimmed,
+      mode: mode.value,
+      intervalMinutes: interval.value,
+      dailyTime: dailyTime.value,
+      color: color.value,
+    });
+  } else {
+    addReminder({
+      name: trimmed,
+      mode: mode.value,
+      intervalMinutes: interval.value,
+      dailyTime: dailyTime.value,
+      color: color.value,
+    });
+  }
   emit('close');
 }
 </script>
@@ -45,19 +59,21 @@ function addCustom(): void {
 <template>
   <aside class="drawer">
     <div class="drawer-head">
-      <strong>{{ t('newTitle') }}</strong>
+      <strong>{{ editing ? t('editTitle') : t('newTitle') }}</strong>
       <button class="icon-button" type="button" @click="emit('close')"><Icon name="close" :size="20" /></button>
     </div>
-    <p class="muted tiny drawer-sub">{{ t('newSub') }}</p>
+    <p class="muted tiny drawer-sub">{{ editing ? t('editSub') : t('newSub') }}</p>
 
-    <div class="drawer-tabs">
-      <button type="button" :class="{ active: tab === 'recommended' }" @click="tab = 'recommended'">{{ t('tabRecommended') }}</button>
-      <button type="button" :class="{ active: tab === 'custom' }" @click="tab = 'custom'">{{ t('tabCustom') }}</button>
-      <span class="tab-dot"></span>
-    </div>
-    <div class="drawer-line"></div>
+    <template v-if="!editing">
+      <div class="drawer-tabs">
+        <button type="button" :class="{ active: tab === 'recommended' }" @click="tab = 'recommended'">{{ t('tabRecommended') }}</button>
+        <button type="button" :class="{ active: tab === 'custom' }" @click="tab = 'custom'">{{ t('tabCustom') }}</button>
+        <span class="tab-dot"></span>
+      </div>
+      <div class="drawer-line"></div>
+    </template>
 
-    <div v-if="tab === 'recommended'" class="drawer-form">
+    <div v-if="!editing && tab === 'recommended'" class="drawer-form">
       <button v-for="preset in PRESETS" :key="preset.nameKey" class="preset-option" type="button" @click="addPreset(preset)">
         <span class="preset-color" :style="{ background: preset.color }"></span>
         <span>{{ t(preset.nameKey) }}</span>
@@ -106,7 +122,7 @@ function addCustom(): void {
 
       <span class="drawer-spacer"></span>
       <p class="muted tiny form-hint">{{ t('formHint') }}</p>
-      <button class="drawer-primary" type="button" @click="addCustom">{{ t('addButton') }}</button>
+      <button class="drawer-primary" type="button" @click="submit">{{ editing ? t('saveEdit') : t('addButton') }}</button>
     </div>
   </aside>
 </template>

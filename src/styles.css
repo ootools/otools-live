@@ -171,8 +171,37 @@ html.dark .float-card { border-color: rgba(255, 255, 255, 0.08); box-shadow: 0 1
 .timeline-row.overdue .row-info strong, .timeline-row.overdue .row-countdown { color: var(--warn); }
 .row-countdown { font-size: 16px; font-weight: 500; font-family: 'Inter', var(--otools-font-family); white-space: nowrap; }
 .row-countdown.late { font-size: 14px; }
-.row-check { width: 30px; height: 30px; border-radius: 15px; border: 0; background: var(--brand); display: inline-flex; align-items: center; justify-content: center; flex: none; }
-.row-more { width: 20px; border: 0; background: none; color: var(--muted); font-size: 14px; letter-spacing: 1px; padding: 0; }
+.row-check { position: relative; width: 30px; height: 30px; border-radius: 15px; border: 0; background: var(--brand); display: inline-flex; align-items: center; justify-content: center; flex: none; transition: transform .18s ease, box-shadow .18s ease; }
+.row-check:hover { transform: scale(1.08); }
+.row-check:active { transform: scale(.92); }
+.row-check .live-icon { position: relative; z-index: 1; }
+.check-burst { position: absolute; inset: 0; border-radius: 15px; border: 2px solid var(--brand); opacity: 0; pointer-events: none; }
+.row-check.celebrating { animation: check-pop .48s cubic-bezier(.2, .9, .3, 1.2); box-shadow: 0 0 0 0 rgba(127, 184, 148, .5); }
+.row-check.celebrating .check-burst { animation: check-ripple .62s ease-out; }
+@keyframes check-pop { 0% { transform: scale(1); } 35% { transform: scale(1.28); background: var(--brand-1); } 70% { transform: scale(.94); } 100% { transform: scale(1); box-shadow: 0 0 0 10px rgba(127, 184, 148, 0); } }
+@keyframes check-ripple { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(2.1); } }
+@media (prefers-reduced-motion: reduce) { .row-check.celebrating, .row-check.celebrating .check-burst { animation: none; } }
+.row-more-wrap { position: relative; flex: none; display: inline-flex; align-items: center; }
+.row-more { width: 20px; height: 26px; border: 0; background: none; color: var(--muted); font-size: 14px; letter-spacing: 1px; padding: 0; border-radius: 6px; }
+.row-more:hover, .row-more.active { color: var(--brand); background: rgba(127, 184, 148, .12); }
+.row-menu {
+  position: absolute; right: -6px; top: 30px; z-index: 6;
+  animation: menu-in .16s ease-out;
+  display: flex; flex-direction: column; min-width: 108px; padding: 5px;
+  background: var(--card-solid); border: 1px solid var(--line);
+  border-radius: 12px; box-shadow: 0 12px 30px -6px rgba(41, 72, 52, .24);
+}
+html.dark .row-menu { box-shadow: 0 12px 30px -6px rgba(0, 0, 0, .5); }
+.row-menu.up { top: auto; bottom: 30px; }
+@keyframes menu-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .row-menu { animation: none; } }
+.row-menu button {
+  display: flex; align-items: center; gap: 8px; width: 100%; height: 30px;
+  border: 0; border-radius: 8px; background: transparent; color: var(--text-2);
+  padding: 0 9px; font-size: 11px; text-align: left;
+}
+.row-menu button:hover { background: rgba(127, 184, 148, .14); color: var(--brand); }
+.row-menu button.danger:hover { background: var(--warn-soft); color: var(--warn); }
 
 /* 预设与呼吸卡 */
 .preset-card {
@@ -269,7 +298,11 @@ html.dark .drawer-mask { background: rgba(0, 0, 0, 0.46); }
 .mini-info strong { font-size: 13px; font-weight: 500; color: #F2F8F2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mini-info small { font-size: 10px; color: #A8C4AE; white-space: nowrap; }
 .mini-count { font-size: 15px; font-weight: 500; font-family: 'Inter', var(--otools-font-family); color: #F2F8F2; }
-.mini-check { width: 28px; height: 28px; border-radius: 14px; border: 0; background: #7FB894; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.mini-check { position: relative; width: 28px; height: 28px; border-radius: 14px; border: 0; background: #7FB894; display: inline-flex; align-items: center; justify-content: center; flex: none; transition: transform .18s ease; }
+.mini-check:active { transform: scale(.9); }
+.mini-check.celebrating { animation: check-pop .48s cubic-bezier(.2, .9, .3, 1.2); }
+.mini-check .check-burst { border-radius: 14px; border-color: #A6C9AC; }
+.mini-check.celebrating .check-burst { animation: check-ripple .62s ease-out; }
 .mini-expand { width: 16px; height: 16px; border: 0; background: none; padding: 0; flex: none; }
 .mini-close { width: 14px; height: 14px; border: 0; background: none; padding: 0; flex: none; display: inline-flex; align-items: center; justify-content: center; opacity: .75; }
 .mini-close:hover { opacity: 1; }
@@ -289,7 +322,8 @@ html.dark .alert-card { background: rgba(32, 51, 39, 0.96); border-color: rgba(2
 .alert-card h2 { position: absolute; left: 0; top: 178px; width: 100%; margin: 0; text-align: center; font-size: 29px; font-weight: 600; }
 .alert-card > p.small { position: absolute; left: 0; top: 222px; width: 100%; text-align: center; margin: 0; }
 .alert-actions { position: absolute; left: 64px; top: 270px; width: 432px; display: flex; align-items: center; gap: 12px; }
-.alert-primary { width: 180px; height: 44px; border-radius: 22px; }
+.alert-primary { width: 180px; height: 44px; border-radius: 22px; gap: 7px; }
+.alert-primary.celebrating { animation: check-pop .48s cubic-bezier(.2, .9, .3, 1.2); background: var(--brand-1); }
 .secondary-button { width: 140px; height: 44px; border-radius: 22px; border: 1px solid var(--line-strong); background: transparent; color: var(--text-2); font-size: 12px; }
 .text-button { border: 0; background: none; color: var(--muted-2); font-size: 12px; }
 .alert-foot { position: absolute; left: 0; top: 344px; width: 100%; text-align: center; margin: 0; }

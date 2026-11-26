@@ -91,5 +91,14 @@
   "presetMedicine": "吃药药",
   "today": "今天",
   "tomorrow": "明天",
-  "closeMini": "关闭迷你窗"
+  "closeMini": "关闭迷你窗",
+  "more": "更多",
+  "edit": "编辑",
+  "delete": "删除",
+  "editTitle": "编辑提醒",
+  "editSub": "调整名称、节奏与颜色",
+  "saveEdit": "保存修改",
+  "feedback": "打卡反馈",
+  "soundLabel": "打卡提示音",
+  "checkedIn": "已完成"
 }

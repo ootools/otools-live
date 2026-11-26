@@ -91,5 +91,14 @@
   "presetMedicine": "Medikament",
   "today": "Heute",
   "tomorrow": "Morgen",
-  "closeMini": "Mini-Fenster schließen"
+  "closeMini": "Mini-Fenster schließen",
+  "more": "Mehr",
+  "edit": "Bearbeiten",
+  "delete": "Löschen",
+  "editTitle": "Erinnerung bearbeiten",
+  "editSub": "Name, Rhythmus und Farbe anpassen",
+  "saveEdit": "Änderungen speichern",
+  "feedback": "Check-in-Feedback",
+  "soundLabel": "Check-in-Ton",
+  "checkedIn": "Erledigt"
 }
