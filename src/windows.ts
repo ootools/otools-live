@@ -1,0 +1,152 @@
+/**
+ * Panel 插件的额外窗口。
+ *
+ * 宿主提供 open_custom_plugin_window / list_custom_plugin_windows /
+ * close_custom_plugin_windows；同一个 windowId 重复调用只会唤回已有窗口。
+ * 浏览器预览（vite dev / serve-dist）没有这些命令，退化为新标签页，
+ * 三套页面靠同一份 URL 参数 + localStorage + BroadcastChannel 共享状态。
+ */
+type Invoke = (command: string, args?: Record<string, unknown>) => Promise<unknown>;
+
+type TauriWindow = Window & {
+  __TAURI_INTERNALS__?: { invoke?: Invoke };
+  otools?: { invoke?: Invoke };
+};
+
+function invokeFn(): Invoke | null {
+  if (typeof window === 'undefined') return null;
+  const bridge = window as TauriWindow;
+  const fn = bridge.__TAURI_INTERNALS__?.invoke ?? bridge.otools?.invoke;
+  return typeof fn === 'function' ? fn.bind(bridge.__TAURI_INTERNALS__ ?? bridge.otools) : null;
+}
+
+export function isNativeHost(): boolean {
+  return invokeFn() !== null;
+}
+
+function fallbackOpen(query: string): void {
+  const url = new URL(window.location.href);
+  url.search = query;
+  window.open(url.toString(), '_blank');
+}
+
+export async function openMiniWindow(position?: { x: number; y: number }): Promise<boolean> {
+  const query = 'mini=1';
+  const invoke = invokeFn();
+  if (!invoke) {
+    fallbackOpen(query);
+    return false;
+  }
+  try {
+    await invoke('open_custom_plugin_window', {
+      windowId: 'reminder-mini',
+      title: '人体维护保养运维中心 · 迷你窗',
+      url: `index.html?${query}`,
+      options: {
+        width: 360,
+        height: 96,
+        transparent: true,
+        decorations: false,
+        shadow: false,
+        resizable: false,
+        alwaysOnTop: true,
+        skipTaskbar: true,
+        windowType: 'overlay',
+        ...(position ? { x: position.x, y: position.y } : {}),
+      },
+    });
+    return true;
+  } catch (error) {
+    console.error('[otools-live] 迷你窗创建失败', error);
+    return false;
+  }
+}
+
+export async function openAlertWindow(reminderId: string): Promise<boolean> {
+  const query = `alert=1&id=${encodeURIComponent(reminderId)}`;
+  const invoke = invokeFn();
+  if (!invoke) {
+    fallbackOpen(query);
+    return false;
+  }
+  try {
+    await invoke('open_custom_plugin_window', {
+      windowId: 'reminder-alert',
+      title: '该提醒了',
+      url: `index.html?${query}`,
+      options: {
+        width: 560,
+        height: 400,
+        transparent: true,
+        decorations: false,
+        shadow: false,
+        resizable: false,
+        skipTaskbar: true,
+        alwaysOnTop: true,
+      },
+    });
+    return true;
+  } catch (error) {
+    console.error('[otools-live] 提醒窗创建失败', error);
+    return false;
+  }
+}
+
+export async function openMainPanelWindow(): Promise<boolean> {
+  const invoke = invokeFn();
+  if (!invoke) {
+    fallbackOpen('');
+    return false;
+  }
+  try {
+    await invoke('open_custom_plugin_window', {
+      windowId: 'reminder-main',
+      title: '人体维护保养运维中心',
+      url: 'index.html',
+      options: { width: 1100, height: 720, transparent: false, decorations: true, resizable: true },
+    });
+    return true;
+  } catch (error) {
+    console.error('[otools-live] 主面板窗口创建失败', error);
+    return false;
+  }
+}
+
+export async function closeCurrentWindow(): Promise<void> {
+  const invoke = invokeFn();
+  if (!invoke) {
+    window.close();
+    return;
+  }
+  try {
+    await invoke('plugin:window|close');
+  } catch {
+    // 无边框窗口可能不支持 close，退回隐藏。
+    try {
+      await invoke('plugin:window|hide');
+    } catch {
+      // 忽略。
+    }
+  }
+}
+
+export async function startWindowDrag(): Promise<void> {
+  const invoke = invokeFn();
+  if (!invoke) return;
+  try {
+    await invoke('plugin:window|start_dragging');
+  } catch {
+    // 浏览器预览或权限不足时忽略。
+  }
+}
+
+export async function currentWindowPosition(): Promise<{ x: number; y: number } | null> {
+  const invoke = invokeFn();
+  if (!invoke) return null;
+  try {
+    const value = (await invoke('plugin:window|outer_position')) as { x: number; y: number };
+    return typeof value?.x === 'number' && typeof value?.y === 'number' ? value : null;
+  } catch {
+    return null;
+  }
+}
