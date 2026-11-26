@@ -256,21 +256,21 @@ html.dark .drawer-mask { background: rgba(0, 0, 0, 0.46); }
 .toast button { border: 0; background: none; color: var(--brand); font-size: 11px; font-weight: 500; }
 
 /* ---------- 桌面迷你窗 ---------- */
-.mini-stage { width: 360px; height: 96px; display: flex; align-items: center; justify-content: center; background: transparent; }
+.mini-stage { width: 300px; height: 68px; display: flex; align-items: center; justify-content: center; background: transparent; }
 .mini-capsule {
-  width: 360px; height: 96px; border-radius: 48px; display: flex; align-items: center; gap: 12px;
-  padding: 0 22px 0 26px; background: rgba(35, 55, 43, 0.92);
-  border: 1px solid rgba(166, 201, 172, 0.35); box-shadow: 0 24px 48px -6px rgba(41, 77, 51, 0.38);
+  width: 300px; height: 68px; border-radius: 34px; display: flex; align-items: center; gap: 10px;
+  padding: 0 16px 0 18px; background: rgba(35, 55, 43, 0.92);
+  border: 1px solid rgba(166, 201, 172, 0.35); box-shadow: 0 20px 40px -6px rgba(41, 77, 51, 0.38);
   backdrop-filter: blur(24px); user-select: none;
 }
-.mini-glow { position: relative; width: 36px; height: 36px; border-radius: 18px; flex: none; background: radial-gradient(circle, rgba(125,199,148,.85), rgba(125,199,148,.15)); }
-.mini-glow i { position: absolute; left: 13px; top: 13px; width: 10px; height: 10px; border-radius: 5px; background: #E8F5EA; }
-.mini-info { flex: 1; display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-.mini-info strong { font-size: 15px; font-weight: 500; color: #F2F8F2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini-glow { position: relative; width: 30px; height: 30px; border-radius: 15px; flex: none; background: radial-gradient(circle, rgba(125,199,148,.85), rgba(125,199,148,.15)); }
+.mini-glow i { position: absolute; left: 11px; top: 11px; width: 8px; height: 8px; border-radius: 4px; background: #E8F5EA; }
+.mini-info { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.mini-info strong { font-size: 13px; font-weight: 500; color: #F2F8F2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mini-info small { font-size: 10px; color: #A8C4AE; white-space: nowrap; }
-.mini-count { font-size: 17px; font-weight: 500; font-family: 'Inter', var(--otools-font-family); color: #F2F8F2; }
-.mini-check { width: 30px; height: 30px; border-radius: 15px; border: 0; background: #7FB894; display: inline-flex; align-items: center; justify-content: center; flex: none; }
-.mini-expand { width: 20px; height: 20px; border: 0; background: none; padding: 0; flex: none; }
+.mini-count { font-size: 15px; font-weight: 500; font-family: 'Inter', var(--otools-font-family); color: #F2F8F2; }
+.mini-check { width: 28px; height: 28px; border-radius: 14px; border: 0; background: #7FB894; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.mini-expand { width: 18px; height: 18px; border: 0; background: none; padding: 0; flex: none; }
 
 /* ---------- 居中提醒窗 ---------- */
 .alert-stage { width: 560px; height: 400px; display: flex; align-items: center; justify-content: center; background: transparent; }

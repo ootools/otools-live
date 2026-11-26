@@ -25,8 +25,8 @@
   "panelWidth": 1100,
   "panelHeight": 720,
   "customWindow": {
-    "width": 360,
-    "height": 96,
+    "width": 300,
+    "height": 68,
     "transparent": true,
     "decorations": false,
     "shadow": false,

@@ -9,7 +9,7 @@ OTools 独立插件（与宿主仓平级，不在 `otools/plugins/` 内）。基
 - 今日打卡统计、完成度环、近 7 日节奏、12 点圆点条
 - 常用预设（含「吃药药」）一键加入；自定义提醒可选 8 色图标主题
 - 偏好设置：浅色 / 深色 / 跟随系统、窗口不透明度、迷你窗与居中弹窗开关、提前量
-- 三类窗口：PANEL 主面板 1100×720、桌面迷你窗 360×96、居中提醒窗 560×400
+- 三类窗口：PANEL 主面板 1100×720、桌面迷你窗 300×68、居中提醒窗 560×400
 - 八种语言：zh-CN / en-US / ja-JP / ko-KR / de-DE / ru-RU / es-ES / ar-SA
 
 ## 开发
@@ -33,11 +33,11 @@ npm test           # 发布脚本单测
 window.__TAURI_INTERNALS__.invoke('open_custom_plugin_window', {
   windowId: 'reminder-mini',
   url: 'index.html?mini=1',
-  options: { width: 360, height: 96, windowType: 'overlay', /* ... */ },
+  options: { width: 300, height: 68, windowType: 'overlay', /* ... */ },
 });
 ```
 
-- `reminder-mini`：360×96 全圆角胶囊，`windowType: overlay`、置顶、跳过任务栏、位置记忆；显示最紧急提醒，可直接打卡或展开主面板。
+- `reminder-mini`：300×68 全圆角胶囊，`windowType: overlay`、置顶、跳过任务栏、位置记忆；显示最紧急提醒，可直接打卡或「展开」。展开走宿主 `request_panel_open_plugin`，在宿主 PANEL 中打开并聚焦本插件（而非新建独立窗口）；浏览器预览 / 老宿主无该命令时降级为独立窗口。
 - `reminder-alert`：560×400，提前 1 分钟自动弹出，省略 x/y 由宿主居中；打卡完成 / 延后 5 分钟 / 忽略，Esc 关闭。
 - 同一 `windowId` 重复调用只唤回已有窗口；同一到期时刻的弹窗用 `localStorage` 标记去重，三个窗口不会重复弹。
 

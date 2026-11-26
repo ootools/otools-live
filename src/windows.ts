@@ -11,6 +11,8 @@ type Invoke = (command: string, args?: Record<string, unknown>) => Promise<unkno
 type TauriWindow = Window & {
   __TAURI_INTERNALS__?: { invoke?: Invoke };
   otools?: { invoke?: Invoke };
+  /** 宿主为自定义窗口注入的插件身份（custom.rs 的 metadata）。 */
+  __OTOOLS_CUSTOM_WINDOW__?: { pluginUuid?: string; pluginSource?: string; windowId?: string };
 };
 
 function invokeFn(): Invoke | null {
@@ -43,8 +45,8 @@ export async function openMiniWindow(position?: { x: number; y: number }): Promi
       title: '人体保养中心 · 迷你窗',
       url: `index.html?${query}`,
       options: {
-        width: 360,
-        height: 96,
+        width: 300,
+        height: 68,
         transparent: true,
         decorations: false,
         shadow: false,
@@ -89,6 +91,35 @@ export async function openAlertWindow(reminderId: string): Promise<boolean> {
   } catch (error) {
     console.error('[otools-live] 提醒窗创建失败', error);
     return false;
+  }
+}
+
+/**
+ * 从迷你窗「展开」：让宿主在 PANEL 中打开并聚焦本插件，而不是再开一个独立窗口。
+ *
+ * 宿主命令 request_panel_open_plugin 接受 `source:uuid`，会唤起 Panel 并在其中
+ * 打开对应插件的标签页。pluginRef 由宿主为自定义窗口注入的身份拼出，切回浏览器
+ * 预览或拿不到身份时退化为独立窗口，保证始终有可见响应。
+ */
+export async function openMainPanelInPanel(): Promise<boolean> {
+  const invoke = invokeFn();
+  if (!invoke) {
+    return openMainPanelWindow();
+  }
+  const identity = (window as TauriWindow).__OTOOLS_CUSTOM_WINDOW__;
+  const uuid = String(identity?.pluginUuid ?? '').trim();
+  if (!uuid) {
+    return openMainPanelWindow();
+  }
+  const source = String(identity?.pluginSource ?? 'market').trim().toLowerCase() || 'market';
+  const pluginRef = `${source}:${uuid.toLowerCase()}`;
+  try {
+    await invoke('request_panel_open_plugin', { pluginRef, silent: false });
+    return true;
+  } catch (error) {
+    console.error('[otools-live] 在 PANEL 中打开失败', error);
+    // 老版本宿主可能没有该命令，退回独立窗口以免无响应。
+    return openMainPanelWindow();
   }
 }
 
