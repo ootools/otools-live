@@ -1,6 +1,6 @@
 {
   "name": "otools-live",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "type": "module",
   "description": "A standalone OTools plugin: body maintenance ops center — recurring reminders, check-ins, a desktop mini capsule and a centered alert window.",
