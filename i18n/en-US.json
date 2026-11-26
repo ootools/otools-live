@@ -90,5 +90,6 @@
   "presetSleep": "Sleep",
   "presetMedicine": "Medicine",
   "today": "Today",
-  "tomorrow": "Tomorrow"
+  "tomorrow": "Tomorrow",
+  "closeMini": "Close mini window"
 }

@@ -181,3 +181,35 @@ export async function currentWindowPosition(): Promise<{ x: number; y: number } 
     return null;
   }
 }
+
+/**
+ * 跨窗口关闭迷你窗。
+ *
+ * 宿主只有 close_custom_plugin_windows（关掉本插件的全部自定义窗口），
+ * 没有按 windowId 单关的命令，直接调用会连提醒窗一起关掉。因此开关关闭时
+ * 通过插件内部的广播通道通知迷你窗自己 closeCurrentWindow()。
+ */
+const CONTROL_CHANNEL = 'otools-live:control';
+const CLOSE_MINI = 'close-mini';
+
+export function broadcastCloseMini(): void {
+  try {
+    const channel = new BroadcastChannel(CONTROL_CHANNEL);
+    channel.postMessage({ type: CLOSE_MINI });
+    channel.close();
+  } catch {
+    // 通道不可用时忽略，迷你窗仍可通过自身关闭按钮关掉。
+  }
+}
+
+export function watchCloseMiniRequest(handler: () => void): () => void {
+  try {
+    const channel = new BroadcastChannel(CONTROL_CHANNEL);
+    channel.onmessage = (event: MessageEvent) => {
+      if (event.data?.type === CLOSE_MINI) handler();
+    };
+    return () => channel.close();
+  } catch {
+    return () => undefined;
+  }
+}

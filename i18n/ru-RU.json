@@ -90,5 +90,6 @@
   "presetSleep": "Сон",
   "presetMedicine": "Лекарство",
   "today": "Сегодня",
-  "tomorrow": "Завтра"
+  "tomorrow": "Завтра",
+  "closeMini": "Закрыть мини-окно"
 }

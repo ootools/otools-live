@@ -90,5 +90,6 @@
   "presetSleep": "睡觉",
   "presetMedicine": "吃药药",
   "today": "今天",
-  "tomorrow": "明天"
+  "tomorrow": "明天",
+  "closeMini": "关闭迷你窗"
 }

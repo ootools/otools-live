@@ -19,7 +19,7 @@ import {
   todayStats,
   updateSettings,
 } from '../store';
-import { openAlertWindow, openMiniWindow } from '../windows';
+import { broadcastCloseMini, openAlertWindow, openMiniWindow } from '../windows';
 import type { Reminder } from '../types';
 
 const { t } = useI18n();
@@ -83,6 +83,7 @@ async function toggleMini(): Promise<void> {
   const enabled = !state.value.settings.miniEnabled;
   updateSettings({ miniEnabled: enabled });
   if (enabled) await openMiniWindow(state.value.miniPosition);
+  else broadcastCloseMini();
 }
 
 async function openAlertFor(item: Reminder): Promise<void> {

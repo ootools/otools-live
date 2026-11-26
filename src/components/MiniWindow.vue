@@ -11,8 +11,16 @@ import {
   saveMiniPosition,
   sortedReminders,
   statusOf,
+  updateSettings,
 } from '../store';
-import { currentWindowPosition, openAlertWindow, openMainPanelInPanel, startWindowDrag } from '../windows';
+import {
+  closeCurrentWindow,
+  currentWindowPosition,
+  openAlertWindow,
+  openMainPanelInPanel,
+  startWindowDrag,
+  watchCloseMiniRequest,
+} from '../windows';
 
 const { t } = useI18n();
 const item = computed(() => sortedReminders.value[0] ?? null);
@@ -33,7 +41,20 @@ const alertTimer = setInterval(async () => {
   for (const reminder of pendingAlerts()) await openAlertWindow(reminder.id);
 }, 5000);
 
-onUnmounted(() => clearInterval(alertTimer));
+// 主面板/偏好里的开关关掉时，广播过来让本窗口自行关闭。
+const stopCloseWatch = watchCloseMiniRequest(() => {
+  void closeCurrentWindow();
+});
+
+async function closeMini(): Promise<void> {
+  updateSettings({ miniEnabled: false });
+  await closeCurrentWindow();
+}
+
+onUnmounted(() => {
+  clearInterval(alertTimer);
+  stopCloseWatch();
+});
 </script>
 
 <template>
@@ -50,6 +71,9 @@ onUnmounted(() => clearInterval(alertTimer));
       </button>
       <button class="mini-expand" type="button" :title="t('miniOpen')" @pointerdown.stop @click.stop="openMainPanelInPanel()">
         <Icon name="chevron" :size="18" color="#A8C4AE" />
+      </button>
+      <button class="mini-close" type="button" :title="t('closeMini')" @pointerdown.stop @click.stop="closeMini">
+        <Icon name="close" :size="12" color="#A8C4AE" />
       </button>
     </div>
   </div>

@@ -90,5 +90,6 @@
   "presetSleep": "Dormir",
   "presetMedicine": "Medicina",
   "today": "Hoy",
-  "tomorrow": "Mañana"
+  "tomorrow": "Mañana",
+  "closeMini": "Cerrar ventana mini"
 }

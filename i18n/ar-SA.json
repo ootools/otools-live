@@ -90,5 +90,6 @@
   "presetSleep": "نوم",
   "presetMedicine": "دواء",
   "today": "اليوم",
-  "tomorrow": "غداً"
+  "tomorrow": "غداً",
+  "closeMini": "إغلاق النافذة المصغرة"
 }

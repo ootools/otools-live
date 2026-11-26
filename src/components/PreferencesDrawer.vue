@@ -2,6 +2,7 @@
 import Icon from './Icon.vue';
 import { useI18n } from '../i18n';
 import { state, updateSettings } from '../store';
+import { broadcastCloseMini, openMiniWindow } from '../windows';
 import type { ThemeChoice } from '../types';
 
 const emit = defineEmits<{ close: [] }>();
@@ -23,6 +24,13 @@ function setTheme(theme: ThemeChoice): void {
   const root = document.documentElement;
   root.classList.toggle('dark', theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches));
   root.classList.toggle('light', !root.classList.contains('dark'));
+}
+
+async function toggleMini(): Promise<void> {
+  const enabled = !state.value.settings.miniEnabled;
+  updateSettings({ miniEnabled: enabled });
+  if (enabled) await openMiniWindow(state.value.miniPosition);
+  else broadcastCloseMini();
 }
 </script>
 
@@ -63,7 +71,7 @@ function setTheme(theme: ThemeChoice): void {
       <strong class="group-title">{{ t('desktopWindows') }}</strong>
       <div class="setting-row">
         <span>{{ t('miniLabel') }}</span>
-        <button class="switch" :class="{ on: state.settings.miniEnabled }" type="button" @click="updateSettings({ miniEnabled: !state.settings.miniEnabled })"><i></i></button>
+        <button class="switch" :class="{ on: state.settings.miniEnabled }" type="button" @click="toggleMini"><i></i></button>
       </div>
       <div class="setting-row">
         <span>{{ t('alertLabel') }}</span>
