@@ -1,5 +1,5 @@
 {
-  "appName": "مركز صيانة الجسم",
+  "appName": "العناية بالجسم",
   "panelSpec": "OTools PANEL · 1100 × 720",
   "miniToggle": "نافذة مصغّرة",
   "newReminder": "تذكير جديد",
@@ -62,7 +62,7 @@
   "storageValue": "state.json",
   "updateLabel": "تحديثات التطبيق",
   "updateValue": "سوق الإضافات",
-  "version": "reminder 0.1.0 · إضافة OTools PANEL",
+  "version": "العناية بالجسم 0.1.0 · إضافة OTools PANEL",
   "statusOverdue": "متأخر",
   "statusSoon": "قريباً",
   "statusNormal": "نشط",

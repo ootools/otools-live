@@ -1,5 +1,5 @@
 {
-  "appName": "인체 유지보수 운영센터",
+  "appName": "바디 케어",
   "panelSpec": "OTools PANEL · 1100 × 720",
   "miniToggle": "데스크톱 미니 창",
   "newReminder": "새 알림",
@@ -62,7 +62,7 @@
   "storageValue": "state.json",
   "updateLabel": "앱 업데이트",
   "updateValue": "플러그인 마켓",
-  "version": "reminder 0.1.0 · OTools PANEL 플러그인",
+  "version": "바디 케어 0.1.0 · OTools PANEL 플러그인",
   "statusOverdue": "초과",
   "statusSoon": "곧 도착",
   "statusNormal": "진행 중",

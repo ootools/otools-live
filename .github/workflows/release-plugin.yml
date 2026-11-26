@@ -1,11 +1,11 @@
 name: release-plugin
-run-name: "V2EX 插件${{ inputs.dry_run && '验证' || '发布' }} · ${{ inputs.display_version || github.ref_name }}"
+run-name: "人体保养中心插件${{ inputs.dry_run && '验证' || '发布' }} · ${{ inputs.display_version || github.ref_name }}"
 
 # 两条入口：
 #  1) 推 `v<版本>` 标签 —— 正式发布。仓库变量 OTOOLS_PUBLISH_MARKET=true 时同步上架市场，
 #     Release 与市场用的是同一个 tag（v0.1.0），资产链接不会漂移。
 #  2) 手动 dispatch —— 演练或补发。不传 source tag，Release 标签取
-#     `plugin-otools-v2ex-v<版本>`（publish-market.mjs 的默认规则）；
+#     `plugin-otools-live-v<版本>`（publish-market.mjs 的默认规则）；
 #     补发市场时把 release_tag 填成已推的 `v<版本>`，即可复用同一个 Release，
 #     不会在仓库里多出一个指向同产物的标签。
 on:
@@ -15,7 +15,7 @@ on:
         description: "打包版本号（留空取 plugin.json）"
         default: ""
       release_tag:
-        description: "复用已有标签（补发市场时填 v0.1.0，留空则自动生成 plugin-otools-v2ex-v<版本>）"
+        description: "复用已有标签（补发市场时填 v0.1.0，留空则自动生成 plugin-otools-live-v<版本>）"
         default: ""
       auth_mode:
         description: "市场认证方式"
@@ -178,7 +178,7 @@ jobs:
           set -euo pipefail
           if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release create "$RELEASE_TAG" --target "$COMMIT_SHA" \
-              --title "V2EX 插件 v${RELEASE_VERSION}" \
+              --title "人体保养中心插件 v${RELEASE_VERSION}" \
               --notes "${{ github.event.repository.name }} v${RELEASE_VERSION}"
           fi
           gh release upload "$RELEASE_TAG" release-assets/*.oplg release-assets/logo.svg \

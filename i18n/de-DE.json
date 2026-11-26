@@ -1,5 +1,5 @@
 {
-  "appName": "Körperwartungs-Leitstand",
+  "appName": "Körperpflege",
   "panelSpec": "OTools PANEL · 1100 × 720",
   "miniToggle": "Desktop-Mini",
   "newReminder": "Neue Erinnerung",
@@ -62,7 +62,7 @@
   "storageValue": "state.json",
   "updateLabel": "App-Updates",
   "updateValue": "Plugin-Markt",
-  "version": "reminder 0.1.0 · OTools PANEL Plugin",
+  "version": "Körperpflege 0.1.0 · OTools PANEL Plugin",
   "statusOverdue": "Überfällig",
   "statusSoon": "Bald fällig",
   "statusNormal": "Aktiv",

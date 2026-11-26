@@ -1,5 +1,5 @@
 {
-  "appName": "Centro de Mantenimiento Corporal",
+  "appName": "Cuidado Corporal",
   "panelSpec": "OTools PANEL · 1100 × 720",
   "miniToggle": "Mini de escritorio",
   "newReminder": "Nuevo recordatorio",
@@ -62,7 +62,7 @@
   "storageValue": "state.json",
   "updateLabel": "Actualizaciones",
   "updateValue": "Mercado de plugins",
-  "version": "reminder 0.1.0 · plugin de OTools PANEL",
+  "version": "Cuidado Corporal 0.1.0 · plugin de OTools PANEL",
   "statusOverdue": "Vencido",
   "statusSoon": "Pronto",
   "statusNormal": "Activo",

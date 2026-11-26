@@ -1,5 +1,5 @@
 {
-  "appName": "Центр обслуживания организма",
+  "appName": "Уход за телом",
   "panelSpec": "OTools PANEL · 1100 × 720",
   "miniToggle": "Мини-окно",
   "newReminder": "Новое напоминание",
@@ -62,7 +62,7 @@
   "storageValue": "state.json",
   "updateLabel": "Обновления приложения",
   "updateValue": "Магазин плагинов",
-  "version": "reminder 0.1.0 · плагин OTools PANEL",
+  "version": "Уход за телом 0.1.0 · плагин OTools PANEL",
   "statusOverdue": "Просрочено",
   "statusSoon": "Скоро",
   "statusNormal": "Активно",

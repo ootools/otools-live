@@ -1,5 +1,5 @@
 {
-  "appName": "人体メンテナンス運用センター",
+  "appName": "ボディケア",
   "panelSpec": "OTools PANEL · 1100 × 720",
   "miniToggle": "デスクトップミニ窓",
   "newReminder": "新しいリマインダー",
@@ -62,7 +62,7 @@
   "storageValue": "state.json",
   "updateLabel": "アプリ更新",
   "updateValue": "プラグイン市場",
-  "version": "reminder 0.1.0 · OTools PANEL プラグイン",
+  "version": "ボディケア 0.1.0 · OTools PANEL プラグイン",
   "statusOverdue": "超過",
   "statusSoon": "まもなく",
   "statusNormal": "進行中",

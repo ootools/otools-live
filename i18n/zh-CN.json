@@ -1,5 +1,5 @@
 {
-  "appName": "人体维护保养运维中心",
+  "appName": "人体保养中心",
   "panelSpec": "OTools PANEL · 1100 × 720",
   "miniToggle": "桌面迷你窗",
   "newReminder": "新建提醒",
@@ -62,7 +62,7 @@
   "storageValue": "state.json",
   "updateLabel": "应用更新",
   "updateValue": "插件市场",
-  "version": "人体维护保养运维中心 0.1.0 · OTools PANEL 插件",
+  "version": "人体保养中心 0.1.0 · OTools PANEL 插件",
   "statusOverdue": "超时",
   "statusSoon": "即将到期",
   "statusNormal": "进行中",

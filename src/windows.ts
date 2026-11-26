@@ -40,7 +40,7 @@ export async function openMiniWindow(position?: { x: number; y: number }): Promi
   try {
     await invoke('open_custom_plugin_window', {
       windowId: 'reminder-mini',
-      title: '人体维护保养运维中心 · 迷你窗',
+      title: '人体保养中心 · 迷你窗',
       url: `index.html?${query}`,
       options: {
         width: 360,
@@ -101,7 +101,7 @@ export async function openMainPanelWindow(): Promise<boolean> {
   try {
     await invoke('open_custom_plugin_window', {
       windowId: 'reminder-main',
-      title: '人体维护保养运维中心',
+      title: '人体保养中心',
       url: 'index.html',
       options: { width: 1100, height: 720, transparent: false, decorations: true, resizable: true },
     });

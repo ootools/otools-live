@@ -1,5 +1,5 @@
 {
-  "appName": "Body Maintenance Ops Center",
+  "appName": "Body Care",
   "panelSpec": "OTools PANEL · 1100 × 720",
   "miniToggle": "Desktop mini",
   "newReminder": "New reminder",
@@ -62,7 +62,7 @@
   "storageValue": "state.json",
   "updateLabel": "App updates",
   "updateValue": "Plugin market",
-  "version": "reminder 0.1.0 · OTools PANEL plugin",
+  "version": "Body Care 0.1.0 · OTools PANEL plugin",
   "statusOverdue": "Overdue",
   "statusSoon": "Due soon",
   "statusNormal": "Active",
