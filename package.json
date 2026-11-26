@@ -15,7 +15,7 @@
     "preview": "node scripts/serve-dist.mjs 6594",
     "pack": "npm run build && node scripts/pack-plugin.mjs && node scripts/verify-plugin.mjs",
     "verify": "node scripts/verify-plugin.mjs",
-    "test": "node scripts/check-i18n.mjs && node --test scripts/publish-market.test.mjs scripts/release-policy.test.mjs",
+    "test": "node scripts/check-i18n.mjs && node --experimental-strip-types --test scripts/publish-market.test.mjs scripts/release-policy.test.mjs scripts/windows.test.mjs",
     "market:preflight": "node scripts/publish-market.mjs preflight"
   },
   "dependencies": {

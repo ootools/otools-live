@@ -90,6 +90,8 @@ export async function openAlertWindow(reminderId: string): Promise<boolean> {
         resizable: false,
         skipTaskbar: true,
         alwaysOnTop: true,
+        // Do not inherit the manifest's mini-window overlay class.
+        windowType: 'workspace',
       },
     });
     return true;
@@ -139,7 +141,7 @@ export async function openMainPanelWindow(): Promise<boolean> {
       windowId: 'reminder-main',
       title: '人体保养中心',
       url: 'index.html',
-      options: { width: 1100, height: 720, transparent: false, decorations: true, resizable: true },
+      options: { width: 1100, height: 720, transparent: false, decorations: true, resizable: true, windowType: 'workspace' },
     });
     return true;
   } catch (error) {
