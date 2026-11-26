@@ -3,6 +3,16 @@ import type { PluginState, Reminder, ReminderMode, Settings } from './types';
 
 const STORAGE_KEY = 'otools-live:state-v1';
 const CHANNEL_NAME = 'otools-live:sync';
+/**
+ * 迷你窗位置单独存放，绝不进共享 state。
+ *
+ * 三个窗口（主面板/迷你窗/提醒窗）共享同一份 state，任一窗口的
+ * checkIn/snooze/updateSettings 都会 persist() 广播整份 state。若把
+ * miniPosition 放进 state，提醒窗用一份旧副本广播就会把已记住的位置
+ * 覆盖掉，下次 toggleMini 打开时没有 x/y，宿主就 center()——表现为
+ * 「提醒出现后迷你窗跑回屏幕中间」。位置是窗口实例级数据，独立持久化。
+ */
+const MINI_POS_KEY = 'otools-live:mini-position';
 
 function dayStamp(date: Date): string {
   const y = date.getFullYear();
@@ -293,9 +303,39 @@ export function updateSettings(patch: Partial<Settings>): void {
   persist();
 }
 
+/** 读取迷你窗位置（独立于共享 state，不受其他窗口广播影响）。 */
+export function loadMiniPosition(): { x: number; y: number } | null {
+  try {
+    const text = window.localStorage.getItem(MINI_POS_KEY);
+    if (text) {
+      const parsed = JSON.parse(text) as { x?: unknown; y?: unknown };
+      if (
+        typeof parsed?.x === 'number' && Number.isFinite(parsed.x) &&
+        typeof parsed?.y === 'number' && Number.isFinite(parsed.y)
+      ) {
+        return { x: parsed.x, y: parsed.y };
+      }
+    }
+  } catch {
+    // 存储不可用时按未记住处理。
+  }
+  // 兼容旧版本存在 state 里的位置，但不回写，避免再次进入广播链。
+  const legacy = state.value.miniPosition;
+  if (legacy && Number.isFinite(legacy.x) && Number.isFinite(legacy.y)) {
+    return { x: legacy.x, y: legacy.y };
+  }
+  return null;
+}
+
 export function saveMiniPosition(position: { x: number; y: number }): void {
-  state.value.miniPosition = position;
-  persist();
+  if (!Number.isFinite(position.x) || !Number.isFinite(position.y)) return;
+  const next = { x: position.x, y: position.y };
+  try {
+    window.localStorage.setItem(MINI_POS_KEY, JSON.stringify(next));
+  } catch {
+    // 隐私模式下写不进去，本次会话内仍可通过 state 旧字段兜底。
+    state.value.miniPosition = next;
+  }
 }
 
 /** 到点前需要弹窗的提醒；同一到期时刻只弹一次（跨窗口 localStorage 去重）。 */

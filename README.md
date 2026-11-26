@@ -37,7 +37,8 @@ window.__TAURI_INTERNALS__.invoke('open_custom_plugin_window', {
 });
 ```
 
-- `reminder-mini`：300×68 全圆角胶囊，`windowType: overlay`、置顶、跳过任务栏、位置记忆；显示最紧急提醒，可直接打卡或「展开」。展开走宿主 `request_panel_open_plugin`，在宿主 PANEL 中打开并聚焦本插件（而非新建独立窗口）；浏览器预览 / 老宿主无该命令时降级为独立窗口。
+- `reminder-mini`：300×68 全圆角胶囊，`windowType: overlay`、置顶、跳过任务栏、位置记忆；显示最紧急提醒，可直接打卡 / 关闭 /「展开」。展开走宿主 `request_panel_open_plugin`，在宿主 PANEL 中打开并聚焦本插件（而非新建独立窗口）；浏览器预览 / 老宿主无该命令时降级为独立窗口。
+- 位置记忆独立于三窗口共享的 state，存 `localStorage:otools-live:mini-position`（逻辑像素，拖动后由 `tauri://move` 去抖落盘），避免提醒窗打卡时广播旧 state 把位置冲掉、导致迷你窗重开后回到屏幕中央。
 - `reminder-alert`：560×400，提前 1 分钟自动弹出，省略 x/y 由宿主居中；打卡完成 / 延后 5 分钟 / 忽略，Esc 关闭。
 - 同一 `windowId` 重复调用只唤回已有窗口；同一到期时刻的弹窗用 `localStorage` 标记去重，三个窗口不会重复弹。
 

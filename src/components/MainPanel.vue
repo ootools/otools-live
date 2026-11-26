@@ -10,6 +10,7 @@ import {
   dueAt,
   formatCountdown,
   now,
+  loadMiniPosition,
   pendingAlerts,
   removeReminder,
   remainingMs,
@@ -82,7 +83,7 @@ function doUndo(): void {
 async function toggleMini(): Promise<void> {
   const enabled = !state.value.settings.miniEnabled;
   updateSettings({ miniEnabled: enabled });
-  if (enabled) await openMiniWindow(state.value.miniPosition);
+  if (enabled) await openMiniWindow(loadMiniPosition() ?? undefined);
   else broadcastCloseMini();
 }
 

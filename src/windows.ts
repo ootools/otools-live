@@ -6,10 +6,15 @@
  * 浏览器预览（vite dev / serve-dist）没有这些命令，退化为新标签页，
  * 三套页面靠同一份 URL 参数 + localStorage + BroadcastChannel 共享状态。
  */
+import { listen } from 'otools-plugin-sdk';
+
 type Invoke = (command: string, args?: Record<string, unknown>) => Promise<unknown>;
 
 type TauriWindow = Window & {
-  __TAURI_INTERNALS__?: { invoke?: Invoke };
+  __TAURI_INTERNALS__?: {
+    invoke?: Invoke;
+    metadata?: { currentWindow?: { label?: string } };
+  };
   otools?: { invoke?: Invoke };
   /** 宿主为自定义窗口注入的插件身份（custom.rs 的 metadata）。 */
   __OTOOLS_CUSTOM_WINDOW__?: { pluginUuid?: string; pluginSource?: string; windowId?: string };
@@ -171,14 +176,50 @@ export async function startWindowDrag(): Promise<void> {
   }
 }
 
+/**
+ * 读取当前窗口位置，统一返回**逻辑像素**。
+ *
+ * Tauri 的 `outer_position` 返回物理像素，而宿主 `open_custom_plugin_window`
+ * 收到 x/y 后是按逻辑像素 set_position 的。两者单位必须一致，否则在 Retina
+ * (scale=2) 上位置会翻倍、漂移甚至跑出屏幕。故这里除以 scale_factor。
+ */
 export async function currentWindowPosition(): Promise<{ x: number; y: number } | null> {
   const invoke = invokeFn();
   if (!invoke) return null;
   try {
-    const value = (await invoke('plugin:window|outer_position')) as { x: number; y: number };
-    return typeof value?.x === 'number' && typeof value?.y === 'number' ? value : null;
+    const physical = (await invoke('plugin:window|outer_position')) as { x: number; y: number };
+    if (typeof physical?.x !== 'number' || typeof physical?.y !== 'number') return null;
+    let scale = 1;
+    try {
+      const factor = await invoke('plugin:window|scale_factor');
+      if (typeof factor === 'number' && Number.isFinite(factor) && factor > 0) scale = factor;
+    } catch {
+      // 拿不到缩放比时按 1 处理，至少不会比原来更糟。
+    }
+    return { x: physical.x / scale, y: physical.y / scale };
   } catch {
     return null;
+  }
+}
+
+/**
+ * 监听当前窗口被移动（拖动结束后触发，不依赖不可靠的 DOM pointerup）。
+ * 系统级拖动（start_dragging）期间 webview 收不到 pointerup，只有窗口
+ * 真正移动后 Tauri 才发 tauri://move，用它保存位置才可靠。
+ */
+export async function watchWindowMove(handler: () => void): Promise<() => void> {
+  const invoke = invokeFn();
+  if (!invoke) return () => undefined;
+  const label = (window as TauriWindow).__TAURI_INTERNALS__?.metadata?.currentWindow?.label;
+  try {
+    const unlisten = await listen<void>(
+      'tauri://move',
+      () => handler(),
+      label ? { target: { kind: 'Window', label } } : undefined,
+    );
+    return () => { void unlisten(); };
+  } catch {
+    return () => undefined;
   }
 }
 

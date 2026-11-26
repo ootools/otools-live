@@ -20,6 +20,7 @@ import {
   openMainPanelInPanel,
   startWindowDrag,
   watchCloseMiniRequest,
+  watchWindowMove,
 } from '../windows';
 
 const { t } = useI18n();
@@ -32,10 +33,21 @@ const positionText = computed(() => {
   return `${index}/${sortedReminders.value.length} · ${late.value ? t('statusOverdue') + ' ' + countdown.value : countdown.value}`;
 });
 
-async function onDragEnd(): Promise<void> {
+let saveTimer: ReturnType<typeof setTimeout> | null = null;
+async function persistMiniPosition(): Promise<void> {
   const position = await currentWindowPosition();
   if (position) saveMiniPosition(position);
 }
+/** 拖动过程中 tauri://move 会连发，去抖后只落最后一次。 */
+function onWindowMoved(): void {
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    saveTimer = null;
+    void persistMiniPosition();
+  }, 250);
+}
+// 原生拖动没有 pointerup 兜底时，靠窗口移动事件落位。
+const stopMoveWatchPromise = watchWindowMove(onWindowMoved);
 
 const alertTimer = setInterval(async () => {
   for (const reminder of pendingAlerts()) await openAlertWindow(reminder.id);
@@ -54,11 +66,13 @@ async function closeMini(): Promise<void> {
 onUnmounted(() => {
   clearInterval(alertTimer);
   stopCloseWatch();
+  if (saveTimer) clearTimeout(saveTimer);
+  void stopMoveWatchPromise.then((stop) => stop());
 });
 </script>
 
 <template>
-  <div class="mini-stage" @pointerdown="startWindowDrag" @pointerup="onDragEnd">
+  <div class="mini-stage" @pointerdown="startWindowDrag" @pointerup="onWindowMoved">
     <div class="mini-capsule">
       <span class="mini-glow"><i></i></span>
       <span class="mini-info">

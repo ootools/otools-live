@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import Icon from './Icon.vue';
 import { useI18n } from '../i18n';
-import { state, updateSettings } from '../store';
+import { loadMiniPosition, state, updateSettings } from '../store';
 import { broadcastCloseMini, openMiniWindow } from '../windows';
 import type { ThemeChoice } from '../types';
 
@@ -29,7 +29,7 @@ function setTheme(theme: ThemeChoice): void {
 async function toggleMini(): Promise<void> {
   const enabled = !state.value.settings.miniEnabled;
   updateSettings({ miniEnabled: enabled });
-  if (enabled) await openMiniWindow(state.value.miniPosition);
+  if (enabled) await openMiniWindow(loadMiniPosition() ?? undefined);
   else broadcastCloseMini();
 }
 </script>
