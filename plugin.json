@@ -5,7 +5,7 @@
   "displayNameCN": "人体保养中心",
   "developerName": "OTools",
   "summary": "把喝水、护眼、吃药这些反复发生的小事管起来：循环或定点提醒、打卡与今日统计、桌面迷你窗，以及到点前居中的自定义提醒窗。",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "minOtoolsVersion": "0.9.8",
   "entry": "dist/index.html",
   "devUrl": "http://127.0.0.1:6593",
