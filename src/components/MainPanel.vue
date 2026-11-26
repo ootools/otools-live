@@ -147,7 +147,7 @@ onUnmounted(() => {
 
       <section class="ring-card float-card">
         <div class="ring-glow"></div>
-        <svg class="ring-svg" width="170" height="170" viewBox="0 0 170 170" fill="none" aria-hidden="true">
+        <svg class="ring-svg" width="150" height="150" viewBox="0 0 170 170" fill="none" aria-hidden="true">
           <circle cx="85" cy="85" r="79" stroke="var(--line-strong)" stroke-width="1.5" />
           <circle cx="85" cy="85" r="66" stroke="var(--line-soft)" stroke-width="8" />
           <circle
