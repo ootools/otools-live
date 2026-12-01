@@ -58,8 +58,8 @@
   "hostSection": "Host & data",
   "hostKeys": "Global hotkey · tray · launch at login",
   "hostValue": "Managed by OTools",
-  "storageLabel": "Local storage · atomic write · offline catch-up",
-  "storageValue": "state.json",
+  "storageLabel": "Sync-capable reminders · device-local preferences",
+  "storageValue": "OTools unified data",
   "updateLabel": "App updates",
   "updateValue": "Plugin market",
   "version": "Body Care 0.1.2 · OTools PANEL plugin",
@@ -100,5 +100,11 @@
   "saveEdit": "Save changes",
   "feedback": "Check-in feedback",
   "soundLabel": "Check-in sound",
-  "checkedIn": "Done"
+  "checkedIn": "Done",
+  "storageLoading": "Loading unified data…",
+  "storageConflict": "Data was changed or deleted. Reload; drafts are not merged automatically. Keep your draft, then close and reopen the editor to review the new version.",
+  "storageUnsupported": "This host does not support unified data. Please upgrade.",
+  "storageFailed": "The data operation failed. Unsaved changes were not reported as saved. Reload and retry.",
+  "storageReload": "Reload",
+  "storageClose": "Close"
 }

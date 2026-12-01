@@ -26,9 +26,9 @@ import {
 const { t } = useI18n();
 const celebrating = ref(false);
 let celebrateTimer: ReturnType<typeof setTimeout> | null = null;
-function onCheckIn(): void {
+async function onCheckIn(): Promise<void> {
   if (!item.value) return;
-  checkIn(item.value.id);
+  if (!await checkIn(item.value.id)) return;
   celebrating.value = true;
   if (celebrateTimer) clearTimeout(celebrateTimer);
   celebrateTimer = setTimeout(() => { celebrating.value = false; }, 720);
@@ -59,7 +59,7 @@ function onWindowMoved(): void {
 const stopMoveWatchPromise = watchWindowMove(onWindowMoved);
 
 const alertTimer = setInterval(async () => {
-  for (const reminder of pendingAlerts()) await openAlertWindow(reminder.id);
+  for (const reminder of await pendingAlerts()) await openAlertWindow(reminder.id);
 }, 5000);
 
 // 主面板/偏好里的开关关掉时，广播过来让本窗口自行关闭。
@@ -68,7 +68,7 @@ const stopCloseWatch = watchCloseMiniRequest(() => {
 });
 
 async function closeMini(): Promise<void> {
-  updateSettings({ miniEnabled: false });
+  if (!await updateSettings({ miniEnabled: false })) return;
   await closeCurrentWindow();
 }
 

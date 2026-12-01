@@ -8,6 +8,8 @@ type ThemeAccent = 'classic' | 'violet' | 'emerald' | 'amber' | 'pink';
 
 type InjectedTheme = { themeMode?: string; themeAccent?: string; resolvedTheme?: string };
 
+let localMode: ThemeMode | undefined;
+export function setLocalTheme(mode: ThemeMode): void { localMode = mode; apply(); }
 const MODE_KEY = 'otools:theme-mode';
 const ACCENT_KEY = 'otools:theme-accent';
 const ACCENTS: Record<ThemeAccent, { light: string; dark: string }> = {
@@ -44,14 +46,14 @@ function apply(): void {
   if (typeof document === 'undefined') return;
   const source = injected();
   const cachedMode = cached(MODE_KEY);
-  const mode = isMode(source?.themeMode) ? source.themeMode : isMode(cachedMode) ? cachedMode : 'system';
+  const mode = localMode ?? (isMode(source?.themeMode) ? source.themeMode : isMode(cachedMode) ? cachedMode : 'system');
   const accent = isAccent(source?.themeAccent)
     ? source.themeAccent
     : isAccent(cached(ACCENT_KEY))
       ? (cached(ACCENT_KEY) as ThemeAccent)
       : 'classic';
   const resolved =
-    source?.resolvedTheme === 'dark' || source?.resolvedTheme === 'light'
+    !localMode && (source?.resolvedTheme === 'dark' || source?.resolvedTheme === 'light')
       ? source.resolvedTheme
       : mode === 'system'
         ? prefersDark()

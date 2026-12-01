@@ -14,23 +14,17 @@ const themes: { value: ThemeChoice; key: string }[] = [
   { value: 'system', key: 'themeSystem' },
 ];
 
-function setTheme(theme: ThemeChoice): void {
-  updateSettings({ theme });
-  try {
-    window.localStorage.setItem('otools:theme-mode', theme);
-  } catch {
-    // 存储不可用时只影响下次启动。
-  }
-  const root = document.documentElement;
-  root.classList.toggle('dark', theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches));
-  root.classList.toggle('light', !root.classList.contains('dark'));
+async function setTheme(theme: ThemeChoice): Promise<void> {
+  await updateSettings({ theme });
 }
 
 async function toggleMini(): Promise<void> {
   const enabled = !state.value.settings.miniEnabled;
-  updateSettings({ miniEnabled: enabled });
-  if (enabled) await openMiniWindow(loadMiniPosition() ?? undefined);
-  else broadcastCloseMini();
+  if (!await updateSettings({ miniEnabled: enabled })) return;
+  if (enabled) {
+    const position = await loadMiniPosition();
+    if (position !== undefined) await openMiniWindow(position ?? undefined);
+  } else broadcastCloseMini();
 }
 </script>
 

@@ -58,8 +58,8 @@
   "hostSection": "ホスト機能とデータ",
   "hostKeys": "グローバルホットキー · トレイ · 自動起動",
   "hostValue": "OTools が管理",
-  "storageLabel": "ローカル保存 · 原子書き込み · オフライン補正",
-  "storageValue": "state.json",
+  "storageLabel": "リマインダーは同期対応 · 設定は端末内",
+  "storageValue": "OTools 統合データ",
   "updateLabel": "アプリ更新",
   "updateValue": "プラグイン市場",
   "version": "ボディケア 0.1.2 · OTools PANEL プラグイン",
@@ -100,5 +100,11 @@
   "saveEdit": "変更を保存",
   "feedback": "チェックイン演出",
   "soundLabel": "チェックイン音",
-  "checkedIn": "完了"
+  "checkedIn": "完了",
+  "storageLoading": "統合データを読み込み中…",
+  "storageConflict": "データが変更または削除されました。再読み込みしてください。下書きは自動統合されません。内容を控えてから編集画面を開き直してください。",
+  "storageUnsupported": "このホストは統合データに未対応です。更新してください。",
+  "storageFailed": "データ操作に失敗しました。未保存の変更は保存済みになりません。再読み込みして再試行してください。",
+  "storageReload": "再読み込み",
+  "storageClose": "閉じる"
 }

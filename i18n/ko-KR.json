@@ -58,8 +58,8 @@
   "hostSection": "호스트 기능과 데이터",
   "hostKeys": "전역 단축키 · 트레이 · 자동 시작",
   "hostValue": "OTools가 관리",
-  "storageLabel": "로컬 저장 · 원자적 기록 · 오프라인 보정",
-  "storageValue": "state.json",
+  "storageLabel": "알림 동기화 지원 · 기기별 환경설정",
+  "storageValue": "OTools 통합 데이터",
   "updateLabel": "앱 업데이트",
   "updateValue": "플러그인 마켓",
   "version": "바디 케어 0.1.2 · OTools PANEL 플러그인",
@@ -100,5 +100,11 @@
   "saveEdit": "변경 저장",
   "feedback": "체크인 피드백",
   "soundLabel": "체크인 소리",
-  "checkedIn": "완료"
+  "checkedIn": "완료",
+  "storageLoading": "통합 데이터를 불러오는 중…",
+  "storageConflict": "데이터가 변경되거나 삭제되었습니다. 다시 불러오세요. 초안은 자동 병합되지 않습니다. 내용을 보관한 뒤 편집기를 닫고 다시 열어 확인하세요.",
+  "storageUnsupported": "이 호스트는 통합 데이터를 지원하지 않습니다. 업데이트하세요.",
+  "storageFailed": "데이터 작업에 실패했습니다. 저장되지 않은 변경은 저장 완료로 처리되지 않습니다. 다시 불러온 후 재시도하세요.",
+  "storageReload": "다시 불러오기",
+  "storageClose": "닫기"
 }

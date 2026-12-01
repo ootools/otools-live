@@ -58,8 +58,8 @@
   "hostSection": "Host y datos",
   "hostKeys": "Atajo global · bandeja · inicio automático",
   "hostValue": "Gestionado por OTools",
-  "storageLabel": "Almacenamiento local · escritura atómica · compensación sin conexión",
-  "storageValue": "state.json",
+  "storageLabel": "Recordatorios sincronizables · preferencias locales",
+  "storageValue": "Datos unificados de OTools",
   "updateLabel": "Actualizaciones",
   "updateValue": "Mercado de plugins",
   "version": "Cuidado Corporal 0.1.2 · plugin de OTools PANEL",
@@ -100,5 +100,11 @@
   "saveEdit": "Guardar cambios",
   "feedback": "Respuesta al registrar",
   "soundLabel": "Sonido al registrar",
-  "checkedIn": "Hecho"
+  "checkedIn": "Hecho",
+  "storageLoading": "Cargando datos unificados…",
+  "storageConflict": "Los datos cambiaron o se eliminaron. Recarga; los borradores no se combinan automáticamente. Conserva el texto y vuelve a abrir el editor para revisar.",
+  "storageUnsupported": "Este anfitrión no admite datos unificados. Actualízalo.",
+  "storageFailed": "La operación falló. Los cambios no guardados no se consideran guardados. Recarga y vuelve a intentarlo.",
+  "storageReload": "Recargar",
+  "storageClose": "Cerrar"
 }

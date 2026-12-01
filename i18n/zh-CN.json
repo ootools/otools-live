@@ -58,8 +58,8 @@
   "hostSection": "宿主能力与数据",
   "hostKeys": "全局热键 · 托盘 · 开机自启",
   "hostValue": "由 OTools 托管",
-  "storageLabel": "本地存储 · 原子写入 · 离线补偿",
-  "storageValue": "state.json",
+  "storageLabel": "提醒支持同步 · 偏好仅本机",
+  "storageValue": "OTools 统一数据",
   "updateLabel": "应用更新",
   "updateValue": "插件市场",
   "version": "人体保养中心 0.1.2 · OTools PANEL 插件",
@@ -100,5 +100,11 @@
   "saveEdit": "保存修改",
   "feedback": "打卡反馈",
   "soundLabel": "打卡提示音",
-  "checkedIn": "已完成"
+  "checkedIn": "已完成",
+  "storageLoading": "正在加载统一数据…",
+  "storageConflict": "数据已被修改或删除，请重新加载。编辑草稿不会自动合并；请先保留内容，再关闭并重开编辑器核对。",
+  "storageUnsupported": "当前宿主不支持统一数据接口，请升级宿主。",
+  "storageFailed": "数据操作失败，未保存的更改不会被视为成功。请重新加载后重试。",
+  "storageReload": "重新加载",
+  "storageClose": "关闭"
 }

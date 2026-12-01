@@ -19,7 +19,18 @@
     "screenshots/mini-light.webp",
     "screenshots/alert-light.webp"
   ],
-  "key": ["提醒", "打卡", "喝水", "护眼", "吃药", "桌面迷你窗", "人体保养", "养生", "reminder", "health"],
+  "key": [
+    "提醒",
+    "打卡",
+    "喝水",
+    "护眼",
+    "吃药",
+    "桌面迷你窗",
+    "人体保养",
+    "养生",
+    "reminder",
+    "health"
+  ],
   "openInBrowser": false,
   "openMode": "panel",
   "panelWidth": 1100,
@@ -36,5 +47,14 @@
     "windowType": "overlay"
   },
   "permissions": [],
-  "openSourceUrl": "https://github.com/ootools/otools-live"
+  "openSourceUrl": "https://github.com/ootools/otools-live",
+  "pluginData": {
+    "provides": [
+      "live.reminder.v1",
+      "live.local.v1"
+    ],
+    "localOnly": [
+      "live.local.v1"
+    ]
+  }
 }

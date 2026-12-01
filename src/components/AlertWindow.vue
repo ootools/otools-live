@@ -26,14 +26,14 @@ const dueText = computed(() =>
 const checked = ref(false);
 async function onCheckIn(): Promise<void> {
   if (!item.value) return;
-  checkIn(item.value.id);
+  if (!await checkIn(item.value.id)) return;
   checked.value = true;
   // 留出动效时间再关闭弹窗；store.checkIn 已统一播放提示音。
   await new Promise((resolve) => setTimeout(resolve, 340));
   await closeCurrentWindow();
 }
 async function onSnooze(): Promise<void> {
-  if (item.value) snooze(item.value.id, 5);
+  if (item.value && !await snooze(item.value.id, 5)) return;
   await closeCurrentWindow();
 }
 function onKey(event: KeyboardEvent): void {

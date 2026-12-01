@@ -14,57 +14,49 @@ const editing = computed(() => (props.editId ? state.value.reminders.find((item)
 
 const tab = ref<'recommended' | 'custom'>('custom');
 const source = editing.value;
+// A remotely removed reminder is still an edit draft, never an implicit create form.
+const isEditing = !!props.editId;
+const editorRevision = source?.storageRevision ?? 0;
+const saving = ref(false);
 const name = ref(source ? displayName(source, t) : '喝水');
 const mode = ref<ReminderMode>(source?.mode ?? 'interval');
 const interval = ref(source?.intervalMinutes ?? 30);
 const dailyTime = ref(source?.dailyTime ?? '10:00');
 const color = ref<string>(source?.color ?? PRESET_COLORS[0]);
 
-function addPreset(preset: (typeof PRESETS)[number]): void {
-  addReminder({
-    name: t(preset.nameKey),
-    nameKey: preset.nameKey,
-    mode: preset.mode,
-    intervalMinutes: preset.intervalMinutes,
-    dailyTime: preset.dailyTime,
-    color: preset.color,
-  });
-  emit('close');
+async function addPreset(preset: (typeof PRESETS)[number]): Promise<void> {
+  if (saving.value) return; saving.value = true;
+  try {
+    const saved = await addReminder({name:t(preset.nameKey),nameKey:preset.nameKey,mode:preset.mode,intervalMinutes:preset.intervalMinutes,dailyTime:preset.dailyTime,color:preset.color});
+    if (saved) emit('close');
+  } finally { saving.value = false; }
+}
+async function submit(): Promise<void> {
+  const trimmed = name.value.trim();
+  if (!trimmed || saving.value) return;
+  saving.value = true;
+  try {
+    if (props.editId) {
+      const saved = await updateReminder(props.editId,{name:trimmed,mode:mode.value,intervalMinutes:interval.value,dailyTime:dailyTime.value,color:color.value},editorRevision);
+      if (saved) emit('close');
+    } else {
+      const saved = await addReminder({name:trimmed,mode:mode.value,intervalMinutes:interval.value,dailyTime:dailyTime.value,color:color.value});
+      if (saved) emit('close');
+    }
+  } finally { saving.value = false; }
 }
 
-function submit(): void {
-  const trimmed = name.value.trim();
-  if (!trimmed) return;
-  if (editing.value) {
-    updateReminder(editing.value.id, {
-      name: trimmed,
-      mode: mode.value,
-      intervalMinutes: interval.value,
-      dailyTime: dailyTime.value,
-      color: color.value,
-    });
-  } else {
-    addReminder({
-      name: trimmed,
-      mode: mode.value,
-      intervalMinutes: interval.value,
-      dailyTime: dailyTime.value,
-      color: color.value,
-    });
-  }
-  emit('close');
-}
 </script>
 
 <template>
   <aside class="drawer">
     <div class="drawer-head">
-      <strong>{{ editing ? t('editTitle') : t('newTitle') }}</strong>
+      <strong>{{ isEditing ? t('editTitle') : t('newTitle') }}</strong>
       <button class="icon-button" type="button" @click="emit('close')"><Icon name="close" :size="20" /></button>
     </div>
-    <p class="muted tiny drawer-sub">{{ editing ? t('editSub') : t('newSub') }}</p>
+    <p class="muted tiny drawer-sub">{{ isEditing ? t('editSub') : t('newSub') }}</p>
 
-    <template v-if="!editing">
+    <template v-if="!isEditing">
       <div class="drawer-tabs">
         <button type="button" :class="{ active: tab === 'recommended' }" @click="tab = 'recommended'">{{ t('tabRecommended') }}</button>
         <button type="button" :class="{ active: tab === 'custom' }" @click="tab = 'custom'">{{ t('tabCustom') }}</button>
@@ -73,8 +65,8 @@ function submit(): void {
       <div class="drawer-line"></div>
     </template>
 
-    <div v-if="!editing && tab === 'recommended'" class="drawer-form">
-      <button v-for="preset in PRESETS" :key="preset.nameKey" class="preset-option" type="button" @click="addPreset(preset)">
+    <div v-if="!isEditing && tab === 'recommended'" class="drawer-form">
+      <button v-for="preset in PRESETS" :key="preset.nameKey" class="preset-option" type="button" :disabled="saving" @click="addPreset(preset)">
         <span class="preset-color" :style="{ background: preset.color }"></span>
         <span>{{ t(preset.nameKey) }}</span>
         <small class="muted">{{ preset.mode === 'daily' ? preset.dailyTime : t('minutes', { count: preset.intervalMinutes }) }}</small>
@@ -122,7 +114,7 @@ function submit(): void {
 
       <span class="drawer-spacer"></span>
       <p class="muted tiny form-hint">{{ t('formHint') }}</p>
-      <button class="drawer-primary" type="button" @click="submit">{{ editing ? t('saveEdit') : t('addButton') }}</button>
+      <button class="drawer-primary" type="button" :disabled="saving" @click="submit">{{ isEditing ? t('saveEdit') : t('addButton') }}</button>
     </div>
   </aside>
 </template>

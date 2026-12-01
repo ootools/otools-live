@@ -4,7 +4,7 @@
  * 宿主提供 open_custom_plugin_window / list_custom_plugin_windows /
  * close_custom_plugin_windows；同一个 windowId 重复调用只会唤回已有窗口。
  * 浏览器预览（vite dev / serve-dist）没有这些命令，退化为新标签页，
- * 三套页面靠同一份 URL 参数 + localStorage + BroadcastChannel 共享状态。
+ * 三套页面通过统一数据接口读取业务状态；BroadcastChannel 仅传递关闭迷你窗的控制事件。
  */
 import { listen } from 'otools-plugin-sdk';
 

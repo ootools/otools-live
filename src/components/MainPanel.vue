@@ -31,7 +31,7 @@ const editingId = ref<string | null>(null);
 const openMenu = ref<string | null>(null);
 const celebrating = ref<string | null>(null);
 const toast = ref('');
-const undo = ref<(() => void) | null>(null);
+const undo = ref<(() => Promise<void>) | null>(null);
 let toastTimer: ReturnType<typeof setTimeout> | null = null;
 let celebrateTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -55,8 +55,8 @@ function deleteFromMenu(item: Reminder): void {
   remove(item);
 }
 
-function checkInWithFx(item: Reminder): void {
-  checkIn(item.id);
+async function checkInWithFx(item: Reminder): Promise<void> {
+  if (!await checkIn(item.id)) return;
   celebrating.value = item.id;
   if (celebrateTimer) clearTimeout(celebrateTimer);
   celebrateTimer = setTimeout(() => {
@@ -98,8 +98,10 @@ function meta(item: Reminder): string {
   return `${t('minutes', { count: item.intervalMinutes })} · ${t('today')} ${item.todayCount} 次`;
 }
 
-function remove(item: Reminder): void {
-  undo.value = removeReminder(item.id);
+async function remove(item: Reminder): Promise<void> {
+  const savedUndo = await removeReminder(item.id);
+  if (!savedUndo) return;
+  undo.value = savedUndo;
   toast.value = t('toastDeleted', { name: nameOf(item) });
   if (toastTimer) clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
@@ -108,26 +110,28 @@ function remove(item: Reminder): void {
   }, 5000);
 }
 
-function doUndo(): void {
-  undo.value?.();
+async function doUndo(): Promise<void> {
+  await undo.value?.();
   toast.value = '';
   undo.value = null;
 }
 
 async function toggleMini(): Promise<void> {
   const enabled = !state.value.settings.miniEnabled;
-  updateSettings({ miniEnabled: enabled });
-  if (enabled) await openMiniWindow(loadMiniPosition() ?? undefined);
-  else broadcastCloseMini();
+  if (!await updateSettings({ miniEnabled: enabled })) return;
+  if (enabled) {
+    const position = await loadMiniPosition();
+    if (position !== undefined) await openMiniWindow(position ?? undefined);
+  } else broadcastCloseMini();
 }
 
 async function openAlertFor(item: Reminder): Promise<void> {
   await openAlertWindow(item.id);
 }
 
-// 所有窗口都检查提醒；localStorage 去重保证同一到期只弹一次。
+// 所有窗口通过宿主 localOnly 原子声明竞争同一到期事件。
 const alertTimer = setInterval(async () => {
-  for (const item of pendingAlerts()) await openAlertWindow(item.id);
+  for (const item of await pendingAlerts()) await openAlertWindow(item.id);
 }, 5000);
 
 window.addEventListener('click', onDocumentClick);

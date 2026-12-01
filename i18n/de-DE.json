@@ -58,8 +58,8 @@
   "hostSection": "Host und Daten",
   "hostKeys": "Globaler Hotkey · Tray · Autostart",
   "hostValue": "Von OTools verwaltet",
-  "storageLabel": "Lokaler Speicher · atomar · Offline-Ausgleich",
-  "storageValue": "state.json",
+  "storageLabel": "Synchronisierbare Erinnerungen · lokale Einstellungen",
+  "storageValue": "Einheitliche OTools-Daten",
   "updateLabel": "App-Updates",
   "updateValue": "Plugin-Markt",
   "version": "Körperpflege 0.1.2 · OTools PANEL Plugin",
@@ -100,5 +100,11 @@
   "saveEdit": "Änderungen speichern",
   "feedback": "Check-in-Feedback",
   "soundLabel": "Check-in-Ton",
-  "checkedIn": "Erledigt"
+  "checkedIn": "Erledigt",
+  "storageLoading": "Einheitliche Daten werden geladen…",
+  "storageConflict": "Daten wurden geändert oder gelöscht. Neu laden; Entwürfe werden nicht automatisch zusammengeführt. Entwurf sichern und den Editor zur Prüfung erneut öffnen.",
+  "storageUnsupported": "Dieser Host unterstützt keine einheitlichen Daten. Bitte aktualisieren.",
+  "storageFailed": "Datenvorgang fehlgeschlagen. Ungespeicherte Änderungen gelten nicht als gespeichert. Neu laden und erneut versuchen.",
+  "storageReload": "Neu laden",
+  "storageClose": "Schließen"
 }

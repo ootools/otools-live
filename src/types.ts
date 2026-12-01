@@ -2,6 +2,8 @@ export type ReminderMode = 'interval' | 'daily';
 
 export interface Reminder {
   id: string;
+  /** Host CAS revision; never stored inside public reminder content. */
+  storageRevision?: number;
   /** 预设的语言键；自定义提醒用 customName。 */
   nameKey: string;
   customName?: string;

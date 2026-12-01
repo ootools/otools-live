@@ -1,175 +1,72 @@
-import { computed, ref } from 'vue';
-import type { PluginState, Reminder, ReminderMode, Settings } from './types';
-import { playCheckInSound } from './sfx';
+import {computed,ref} from 'vue';
+import type {PluginState,Reminder,ReminderMode,Settings} from './types.ts';
+import {playCheckInSound} from './sfx.ts';
+import {createLiveStore,hostDataApi} from './dataStore.ts';
 
-const STORAGE_KEY = 'otools-live:state-v1';
-const CHANNEL_NAME = 'otools-live:sync';
-/**
- * 迷你窗位置单独存放，绝不进共享 state。
- *
- * 三个窗口（主面板/迷你窗/提醒窗）共享同一份 state，任一窗口的
- * checkIn/snooze/updateSettings 都会 persist() 广播整份 state。若把
- * miniPosition 放进 state，提醒窗用一份旧副本广播就会把已记住的位置
- * 覆盖掉，下次 toggleMini 打开时没有 x/y，宿主就 center()——表现为
- * 「提醒出现后迷你窗跑回屏幕中间」。位置是窗口实例级数据，独立持久化。
- */
-const MINI_POS_KEY = 'otools-live:mini-position';
-
-function dayStamp(date: Date): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
+const STORAGE_KEY='otools-live:state-v1',MINI_POS_KEY='otools-live:mini-position';
+function dayStamp(date:Date):string {
+  return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
 }
-
-function seedState(): PluginState {
-  const now = Date.now();
-  const today = dayStamp(new Date(now));
-  const history: string[] = [];
-  const counts = [3, 5, 4, 6, 2, 7, 4];
-  for (let offset = 6; offset >= 0; offset -= 1) {
-    const day = new Date(now - offset * 86400000);
-    const stamp = dayStamp(day);
-    for (let i = 0; i < counts[6 - offset]; i += 1) history.push(stamp);
-  }
-  const make = (
-    id: string,
-    nameKey: string,
-    color: string,
-    mode: ReminderMode,
-    intervalMinutes: number,
-    dailyTime: string,
-    overdueByMs: number,
-    todayCount: number,
-  ): Reminder => ({
-    id,
-    nameKey,
-    color,
-    mode,
-    intervalMinutes,
-    dailyTime,
-    createdAt: now - 86400000,
-    lastCheckInAt: now - (intervalMinutes * 60000 + overdueByMs),
-    todayCount,
-    dayStamp: today,
-    history: history.slice(),
+function seedState():PluginState {
+  const at=Date.now();
+  const presets:[string,string,string,ReminderMode,number,string][]=[
+    ['eyes','presetEyes','#C4785F','interval',20,'10:40'],['water','presetWater','#5C9A72','interval',30,'10:05'],
+    ['move','presetMove','#7FB894','interval',45,'10:30'],['lunch','presetMeal','#A6C9AC','daily',1440,'12:00'],['focus','presetFocus','#7E90A8','interval',25,'10:02'],
+  ];
+  return {version:1,reminders:presets.map(([id,nameKey,color,mode,intervalMinutes,dailyTime])=>({id,nameKey,color,mode,intervalMinutes,dailyTime,
+    createdAt:at,lastCheckInAt:at,todayCount:0,dayStamp:dayStamp(new Date(at)),history:[]})),
+    settings:{theme:'system',opacity:0.85,miniEnabled:false,alertEnabled:true,leadMinutes:1,soundEnabled:true}};
+}
+const defaults=seedState();
+// Browser storage is an import source only; a failed read is never an empty successful import.
+const persistence=createLiveStore(hostDataApi(),async()=>{
+  const state=window.localStorage.getItem(STORAGE_KEY),position=window.localStorage.getItem(MINI_POS_KEY);
+  return {state:state===null?undefined:JSON.parse(state),position:position===null?undefined:JSON.parse(position)};
+},defaults);
+export const state=ref<PluginState>({...defaults,reminders:[]});
+export const now=ref(Date.now());
+export const storageReady=ref(false),storageLoading=ref(false),storageError=ref('');
+let settingsRevision=0,positionRevision=0;
+let tail:Promise<unknown>=Promise.resolve();
+function report(error:unknown):void {
+  const code=(error as {code?:string})?.code;
+  storageError.value=code==='conflict'?'conflict':code==='unsupported'?'unsupported':'failed';
+}
+function action<T>(work:()=>Promise<T>,requireReady=true):Promise<T|undefined> {
+  const task=tail.then(async()=>{
+    if(requireReady&&(!storageReady.value||storageError.value))return undefined;
+    try{return await work();}catch(error){report(error);return undefined;}
   });
-
-  return {
-    version: 1,
-    reminders: [
-      make('eyes', 'presetEyes', '#C4785F', 'interval', 20, '10:40', 2 * 60000 + 14000, 2),
-      make('water', 'presetWater', '#5C9A72', 'interval', 30, '10:05', -12 * 60000 - 48000, 3),
-      make('move', 'presetMove', '#7FB894', 'interval', 45, '10:30', -18 * 60000 - 50000, 1),
-      {
-        ...make('lunch', 'presetMeal', '#A6C9AC', 'daily', 1440, '12:00', 0, 1),
-        lastCheckInAt: now - 86400000,
-      },
-      make('focus', 'presetFocus', '#7E90A8', 'interval', 25, '10:02', -16 * 60000 - 28000, 1),
-    ],
-    settings: {
-      theme: 'system',
-      opacity: 0.85,
-      miniEnabled: false,
-      alertEnabled: true,
-      leadMinutes: 1,
-      soundEnabled: true,
-    },
-  };
+  tail=task.then(()=>undefined,()=>undefined);return task;
 }
-
-function normalize(raw: unknown): PluginState | null {
-  if (!raw || typeof raw !== 'object') return null;
-  const value = raw as Partial<PluginState>;
-  if (value.version !== 1 || !Array.isArray(value.reminders)) return null;
-  const defaults = seedState().settings;
-  const settings = { ...defaults, ...(value.settings ?? {}) } as Settings;
-  return {
-    version: 1,
-    reminders: value.reminders.filter((item): item is Reminder => !!item && typeof item.id === 'string'),
-    settings,
-    miniPosition: value.miniPosition,
-  };
+function apply(loaded:Awaited<ReturnType<typeof persistence.read>>):void {
+  state.value=loaded.state;settingsRevision=loaded.settingsRevision;positionRevision=loaded.positionRevision;rolloverDay();
 }
-
-function loadState(): PluginState {
-  try {
-    const text = window.localStorage.getItem(STORAGE_KEY);
-    if (text) {
-      const parsed = normalize(JSON.parse(text));
-      if (parsed) return parsed;
-    }
-  } catch {
-    // 存储不可用时退回种子数据。
-  }
-  return seedState();
+export async function reloadStorage():Promise<boolean> {
+  if(storageLoading.value)return false;storageLoading.value=true;
+  try{return await action(async()=>{
+    // Readiness is a first-load gate, not a recovery toggle: keep mounted drafts and their captured revisions.
+    apply(await persistence.initialize());storageError.value='';storageReady.value=true;return true;
+  },false)??false;}finally{storageLoading.value=false;}
 }
-
-export const state = ref<PluginState>(loadState());
-export const now = ref(Date.now());
-
-let channel: BroadcastChannel | null = null;
-try {
-  if (typeof BroadcastChannel !== 'undefined') {
-    channel = new BroadcastChannel(CHANNEL_NAME);
-    channel.onmessage = (event: MessageEvent) => {
-      const incoming = normalize(event.data);
-      if (incoming) state.value = incoming;
-    };
-  }
-} catch {
-  channel = null;
+export async function refreshStorage():Promise<void> {
+  await action(async()=>{if(!storageLoading.value)apply(await persistence.read());});
 }
-
-function persist(): void {
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state.value));
-  } catch {
-    // 隐私模式下写不进去，内存态仍然可用。
-  }
-  try {
-    channel?.postMessage(state.value);
-  } catch {
-    // 某些 webview 不允许跨窗口通道，忽略。
-  }
+function replace(reminder:Reminder):void {
+  const index=state.value.reminders.findIndex(r=>r.id===reminder.id);
+  if(index<0)state.value.reminders.push(reminder);else state.value.reminders.splice(index,1,reminder);
 }
-
-if (typeof window !== 'undefined') {
-  window.addEventListener('storage', (event) => {
-    if (event.key !== STORAGE_KEY || !event.newValue) return;
-    try {
-      const incoming = normalize(JSON.parse(event.newValue));
-      if (incoming) state.value = incoming;
-    } catch {
-      // 忽略坏数据。
-    }
-  });
+let timer:ReturnType<typeof setInterval>|null=null,refreshTimer:ReturnType<typeof setInterval>|null=null;
+export function startClock():void {
+  if(timer)return;timer=setInterval(()=>{now.value=Date.now();rolloverDay();},1000);
+  refreshTimer=setInterval(()=>{void refreshStorage();},5000);
 }
-
-let timer: ReturnType<typeof setInterval> | null = null;
-export function startClock(): void {
-  if (timer) return;
-  timer = setInterval(() => {
-    now.value = Date.now();
-    rolloverDay();
-  }, 1000);
+export function stopClock():void {
+  if(timer)clearInterval(timer);if(refreshTimer)clearInterval(refreshTimer);timer=null;refreshTimer=null;
 }
-export function stopClock(): void {
-  if (timer) clearInterval(timer);
-  timer = null;
-}
-
-function rolloverDay(): void {
-  const today = dayStamp(new Date());
-  let changed = false;
-  for (const item of state.value.reminders) {
-    if (item.dayStamp !== today) {
-      item.dayStamp = today;
-      item.todayCount = 0;
-      changed = true;
-    }
-  }
-  if (changed) persist();
+function rolloverDay():void {
+  const today=dayStamp(new Date(now.value));
+  for(const reminder of state.value.reminders)if(reminder.dayStamp!==today){reminder.dayStamp=today;reminder.todayCount=0;}
 }
 
 /** 下一次到期时间（毫秒时间戳）。 */
@@ -231,154 +128,83 @@ export const weekCounts = computed(() => {
   return result;
 });
 
-export function checkIn(id: string): void {
-  const item = state.value.reminders.find((entry) => entry.id === id);
-  if (!item) return;
-  const today = dayStamp(new Date());
-  if (item.dayStamp !== today) {
-    item.dayStamp = today;
-    item.todayCount = 0;
-  }
-  item.lastCheckInAt = Date.now();
-  delete item.snoozedUntil;
-  item.todayCount += 1;
-  item.history.push(today);
-  if (item.history.length > 400) item.history = item.history.slice(-400);
-  persist();
-  if (state.value.settings.soundEnabled) playCheckInSound();
+export async function checkIn(id:string):Promise<boolean> {
+  return await action(async()=>{
+    const before=state.value.reminders.find(r=>r.id===id);if(!before)return false;
+    const at=Date.now(),today=dayStamp(new Date(at));
+    const next={...before,lastCheckInAt:at,todayCount:(before.dayStamp===today?before.todayCount:0)+1,dayStamp:today,history:[...before.history,today].slice(-400)};
+    delete next.snoozedUntil;
+    replace(await persistence.saveReminder(next,before.storageRevision!));
+    if(state.value.settings.soundEnabled)playCheckInSound();return true;
+  })??false;
 }
-
-/** 编辑提醒：只改用户可编辑字段，计时与历史保持连续。 */
-export function updateReminder(
-  id: string,
-  patch: { name: string; mode: ReminderMode; intervalMinutes: number; dailyTime: string; color: string },
-): void {
-  const item = state.value.reminders.find((entry) => entry.id === id);
-  if (!item) return;
-  const trimmed = patch.name.trim();
-  if (trimmed) {
-    item.customName = trimmed;
-    item.nameKey = 'custom';
-  }
-  item.mode = patch.mode;
-  item.intervalMinutes = Math.min(1440, Math.max(1, Math.round(patch.intervalMinutes)));
-  item.dailyTime = patch.dailyTime;
-  item.color = patch.color;
-  persist();
+export async function updateReminder(id:string,patch:{name:string;mode:ReminderMode;intervalMinutes:number;dailyTime:string;color:string},expectedRevision:number):Promise<boolean> {
+  const input={...patch};
+  return await action(async()=>{
+    const before=state.value.reminders.find(r=>r.id===id);
+    if(!before)throw Object.assign(new Error('Reminder was removed while editing'),{code:'conflict'});
+    const next={...before,mode:input.mode,intervalMinutes:Math.min(1440,Math.max(1,Math.round(input.intervalMinutes))),dailyTime:input.dailyTime,color:input.color};
+    if(input.name.trim()){next.customName=input.name.trim();next.nameKey='custom';}
+    replace(await persistence.saveReminder(next,expectedRevision));return true;
+  })??false;
 }
-
-export function snooze(id: string, minutes = 5): void {
-  const item = state.value.reminders.find((entry) => entry.id === id);
-  if (!item) return;
-  item.snoozedUntil = Date.now() + minutes * 60000;
-  persist();
+export async function snooze(id:string,minutes=5):Promise<boolean> {
+  return await action(async()=>{
+    const before=state.value.reminders.find(r=>r.id===id);if(!before)return false;
+    replace(await persistence.saveReminder({...before,snoozedUntil:Date.now()+minutes*60000},before.storageRevision!));return true;
+  })??false;
 }
-
-export function addReminder(input: {
-  name: string;
-  nameKey?: string;
-  mode: ReminderMode;
-  intervalMinutes: number;
-  dailyTime: string;
-  color: string;
-}): Reminder {
-  const nowMs = Date.now();
-  const item: Reminder = {
-    id: `r-${nowMs.toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
-    nameKey: input.nameKey ?? 'custom',
-    customName: input.nameKey ? undefined : input.name,
-    mode: input.mode,
-    intervalMinutes: Math.min(1440, Math.max(1, Math.round(input.intervalMinutes))),
-    dailyTime: input.dailyTime,
-    color: input.color,
-    createdAt: nowMs,
-    lastCheckInAt: nowMs,
-    todayCount: 0,
-    dayStamp: dayStamp(new Date(nowMs)),
-    history: [],
-  };
-  state.value.reminders.push(item);
-  persist();
-  return item;
+export async function addReminder(input:{name:string;nameKey?:string;mode:ReminderMode;intervalMinutes:number;dailyTime:string;color:string}):Promise<Reminder|undefined> {
+  const at=Date.now(),snapshot={...input};
+  const reminder:Reminder={id:crypto.randomUUID(),nameKey:snapshot.nameKey??'custom',customName:snapshot.nameKey?undefined:snapshot.name,
+    mode:snapshot.mode,intervalMinutes:Math.min(1440,Math.max(1,Math.round(snapshot.intervalMinutes))),dailyTime:snapshot.dailyTime,color:snapshot.color,
+    createdAt:at,lastCheckInAt:at,todayCount:0,dayStamp:dayStamp(new Date(at)),history:[]};
+  return action(async()=>{const saved=await persistence.saveReminder(reminder,0);replace(saved);return saved;});
 }
-
-/** 删除后 5 秒内可撤销；返回撤销闭包。 */
-export function removeReminder(id: string): () => void {
-  const index = state.value.reminders.findIndex((item) => item.id === id);
-  if (index < 0) return () => undefined;
-  const [removed] = state.value.reminders.splice(index, 1);
-  persist();
-  let active = true;
-  setTimeout(() => {
-    active = false;
-  }, 5000);
-  return () => {
-    if (!active) return;
-    state.value.reminders.splice(Math.min(index, state.value.reminders.length), 0, removed);
-    persist();
-    active = false;
-  };
-}
-
-export function updateSettings(patch: Partial<Settings>): void {
-  state.value.settings = { ...state.value.settings, ...patch };
-  persist();
-}
-
-/** 读取迷你窗位置（独立于共享 state，不受其他窗口广播影响）。 */
-export function loadMiniPosition(): { x: number; y: number } | null {
-  try {
-    const text = window.localStorage.getItem(MINI_POS_KEY);
-    if (text) {
-      const parsed = JSON.parse(text) as { x?: unknown; y?: unknown };
-      if (
-        typeof parsed?.x === 'number' && Number.isFinite(parsed.x) &&
-        typeof parsed?.y === 'number' && Number.isFinite(parsed.y)
-      ) {
-        return { x: parsed.x, y: parsed.y };
-      }
-    }
-  } catch {
-    // 存储不可用时按未记住处理。
-  }
-  // 兼容旧版本存在 state 里的位置，但不回写，避免再次进入广播链。
-  const legacy = state.value.miniPosition;
-  if (legacy && Number.isFinite(legacy.x) && Number.isFinite(legacy.y)) {
-    return { x: legacy.x, y: legacy.y };
-  }
-  return null;
-}
-
-export function saveMiniPosition(position: { x: number; y: number }): void {
-  if (!Number.isFinite(position.x) || !Number.isFinite(position.y)) return;
-  const next = { x: position.x, y: position.y };
-  try {
-    window.localStorage.setItem(MINI_POS_KEY, JSON.stringify(next));
-  } catch {
-    // 隐私模式下写不进去，本次会话内仍可通过 state 旧字段兜底。
-    state.value.miniPosition = next;
-  }
-}
-
-/** 到点前需要弹窗的提醒；同一到期时刻只弹一次（跨窗口 localStorage 去重）。 */
-const firedInMemory = new Set<string>();
-export function pendingAlerts(): Reminder[] {
-  if (!state.value.settings.alertEnabled) return [];
-  return state.value.reminders.filter((item) => {
-    if (statusOf(item) !== 'soon') return false;
-    const key = `otools-live:fired:${item.id}:${dueAt(item)}`;
-    if (firedInMemory.has(key)) return false;
-    firedInMemory.add(key);
-    try {
-      if (window.localStorage.getItem(key)) return false;
-      window.localStorage.setItem(key, '1');
-    } catch {
-      // 存储不可用时靠内存集合去重。
-    }
-    return true;
+/** Explicit undo recreates the exact tombstone, never another device's newer record. */
+export async function removeReminder(id:string):Promise<(()=>Promise<void>)|undefined> {
+  return action(async()=>{
+    const before=state.value.reminders.find(r=>r.id===id);if(!before)return undefined;
+    const removed=JSON.parse(JSON.stringify(before)) as Reminder;
+    const tombstone=await persistence.removeReminder(id,before.storageRevision!);
+    state.value.reminders=state.value.reminders.filter(r=>r.id!==id);
+    const expires=Date.now()+5000;let active=true;
+    return async()=>{
+      if(!active||Date.now()>expires)return;
+      await action(async()=>{if(!active||Date.now()>expires)return;replace(await persistence.restoreReminder(removed,tombstone.revision));active=false;});
+    };
   });
 }
-
-export function displayName(item: Reminder, t: (key: string) => string): string {
-  return item.customName?.trim() || t(item.nameKey);
+export async function updateSettings(patch:Partial<Settings>):Promise<boolean> {
+  const snapshot={...patch};return await action(async()=>{
+    const next={...state.value.settings,...snapshot};const revision=await persistence.saveSettings(next,settingsRevision);
+    state.value.settings=next;settingsRevision=revision;return true;
+  })??false;
+}
+/** Explicit reopen reads authority; undefined means failure, null means no saved position. */
+export async function loadMiniPosition():Promise<{x:number;y:number}|null|undefined> {
+  return action(async()=>{
+    const loaded=await persistence.readPosition();positionRevision=loaded.positionRevision;state.value.miniPosition=loaded.position;
+    return loaded.position?{...loaded.position}:null;
+  });
+}
+export async function saveMiniPosition(value:{x:number;y:number}):Promise<boolean> {
+  const snapshot={...value};return await action(async()=>{
+    const revision=await persistence.savePosition(snapshot,positionRevision);positionRevision=revision;state.value.miniPosition=snapshot;return true;
+  })??false;
+}
+/** All windows compete for the same localOnly create-only due-event record. */
+export async function pendingAlerts():Promise<Reminder[]> {
+  return await action(async()=>{
+    if(!state.value.settings.alertEnabled)return [];
+    const claimed:Reminder[]=[];
+    for(const reminder of state.value.reminders)if(statusOf(reminder)==='soon') {
+      try{if(await persistence.claimAlert(reminder.id,dueAt(reminder),reminder.storageRevision!))claimed.push(reminder);}
+      catch(error){report(error);break;}
+    }
+    return claimed;
+  })??[];
+}
+export function displayName(item:Reminder,t:(key:string)=>string):string {
+  return item.customName?.trim()||t(item.nameKey);
 }
